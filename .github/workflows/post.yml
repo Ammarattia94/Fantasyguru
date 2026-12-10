@@ -61,7 +61,8 @@ jobs:
   build:
     needs: check
     if: needs.check.outputs.run == 'true'
-    runs-on: ubuntu-latest
+    # a fixed Ubuntu version that Playwright knows: "latest" moved to an image whose font packages it cannot find
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       skip: ${{ steps.build.outputs.skip }}
@@ -84,7 +85,8 @@ jobs:
       - name: Install Python packages and Chromium
         run: |
           pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
+          # the system packages sometimes fail to download: try twice, then go on with the browser alone
+          python -m playwright install --with-deps chromium || { sleep 20; python -m playwright install --with-deps chromium; } || python -m playwright install chromium
 
       - name: Build the post
         id: build
