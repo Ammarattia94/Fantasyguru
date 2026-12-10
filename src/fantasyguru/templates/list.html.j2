@@ -1,0 +1,49 @@
+{% extends base|default("_base.html.j2") %}
+{# A ranked list: photo or crest, name, one or two lines, optional fixture chips and one big number.
+   Shared by many post types (see more.py); player posts add one big-photo slide per player after it. #}
+{% block style %}
+  {% set big = rows|length <= 4 %}{# a short list gets big rows, so the page is never half empty #}
+  .rows { flex: 1; margin: 22px 0 20px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .row { display: grid; grid-template-columns: {{ '46px ' if ranked }}{{ '104px ' if pics }}1fr auto; gap: 18px; align-items: center; background: var(--card); border-radius: 16px;
+         padding: 8px 22px 8px {{ '10px' if pics or ranked else '22px' }}; flex: 1; max-height: 196px; min-height: 0; box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .rk { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 50px; color: var(--mute); text-align: center; }
+  .ph { width: 104px; height: 104px; border-radius: 10px; background: #e6e1d5; overflow: hidden; position: relative; display: grid; place-items: center; }
+  .ph img.p { position: absolute; top: 4px; width: 104px; height: 130px; object-fit: cover; object-position: 50% 0; }
+  .ph img.c { width: 70px; height: 70px; }
+  .n { font-weight: 900; font-size: 38px; line-height: 1.1; }
+  .n span { font-weight: 700; font-size: 23px; color: var(--mute); margin-left: 8px; white-space: nowrap; }
+  .note { font-size: 25px; font-weight: 700; color: var(--mute); margin-top: 4px; line-height: 1.25; }
+  .note b { color: var(--ink); font-weight: 900; }
+  .chips { display: flex; gap: 6px; margin-top: 8px; }
+  .chips .chip { font-size: 19px; min-width: 70px; padding: 4px 8px; }
+  .stat { text-align: right; padding-left: 6px; }
+  .stat .num { font-size: 68px; color: var(--up); white-space: nowrap; }
+  .row.down .stat .num { color: var(--down); }
+  .stat small { display: block; font-weight: 800; font-size: 17px; color: var(--mute); letter-spacing: 1px; text-transform: uppercase; max-width: 190px; margin-left: auto; line-height: 1.2; }
+  {% if big %}
+  .rows { gap: 20px; }
+  .row { max-height: 290px; grid-template-columns: {{ '56px ' if ranked }}{{ '170px ' if pics }}1fr auto; gap: 24px; padding: 14px 28px 14px {{ '14px' if pics or ranked else '28px' }}; }
+  .ph { width: 170px; height: 170px; border-radius: 14px; } .ph img.p { width: 170px; height: 212px; } .ph img.c { width: 116px; height: 116px; }
+  .rk { font-size: 64px; } .n { font-size: 50px; } .n span { display: block; margin: 4px 0 0; font-size: 26px; }
+  .note { font-size: 30px; margin-top: 8px; } .chips { margin-top: 12px; } .chips .chip { font-size: 22px; min-width: 84px; padding: 6px 10px; }
+  .stat .num { font-size: 100px; } .stat small { font-size: 20px; max-width: 230px; }
+  {% endif %}
+{% endblock %}
+{% block meta %}{{ meta }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:{{ title_size or 118 }}px">{{ (title_html or title)|safe }}</div>
+  <div class="sub">{{ sub }}</div>
+  <div class="rows">
+    {% for r in rows %}
+    <div class="row {{ r.tone }}">
+      {% if ranked %}<div class="rk">{{ loop.index }}</div>{% endif %}
+      {% if pics %}<div class="ph">{% if r.photo %}<img class="p" src="{{ r.photo }}" alt="">{% else %}<img class="c crest" src="{{ r.crest }}" alt="">{% endif %}</div>{% endif %}
+      <div><div class="n">{{ r.name }}{% if r.small %}<span>{{ r.small }}</span>{% endif %}</div>
+        {% if r.note %}<div class="note">{{ r.note }}</div>{% endif %}
+        {% for line in r.lines or [] %}<div class="note"><b>{{ line[0] }}</b> {{ line[1] }}</div>{% endfor %}
+        {% if r.chips %}<div class="chips">{% for f in r.chips %}<span class="chip fdr{{ f.d }}">{{ f.label }}</span>{% endfor %}</div>{% endif %}</div>
+      {% if r.num is defined and r.num is not none %}<div class="stat"><div class="num">{{ r.num }}</div><small>{{ r.label }}</small></div>{% else %}<div></div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}

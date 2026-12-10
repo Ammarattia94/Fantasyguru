@@ -1,0 +1,41 @@
+{% extends base|default("_base.html.j2") %}
+{# Two players side by side with the same numbers for each: the better one in every row is highlighted. #}
+{% block style %}
+  .duo { position: relative; height: 420px; margin-top: 8px; flex: none; }
+  .duo .side { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+  .duo .side.l { left: 0; } .duo .side.r { right: 0; }
+  .duo img.p { position: absolute; bottom: 0; left: 50%; height: 412px; transform: translateX(-50%); filter: drop-shadow(10px 8px 0 var(--edge, rgba(18,19,22,.3))); }
+  .duo img.c { position: absolute; bottom: 70px; left: 50%; width: 250px; height: 250px; transform: translateX(-50%); }
+  .duo .vs { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-6deg); z-index: 5; font-family: "Bangers", "Big Shoulders Display", Impact, sans-serif;
+             font-size: 110px; line-height: 1; padding: 6px 26px 0; background: var(--up); color: var(--edge, #121316); border: 5px solid var(--edge, #121316); box-shadow: 8px 8px 0 var(--edge, #121316); }
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: center; margin-top: 10px; flex: none; }
+  .names .n { font-family: "Bangers", "Big Shoulders Display", Impact, sans-serif; font-weight: 400; font-size: 66px; letter-spacing: 1px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  .names .m { font-size: 24px; font-weight: 800; color: var(--mute); margin-top: 4px; }
+  .cmp { flex: 1; display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; min-height: 0; }
+  .cmp .row { flex: 1; max-height: 80px; min-height: 0; display: grid; grid-template-columns: 1fr 330px 1fr; align-items: center; background: var(--card); border-radius: 14px; padding: 0 26px; box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .cmp .lab { text-align: center; font-weight: 900; font-size: 21px; letter-spacing: 2px; text-transform: uppercase; color: var(--mute); }
+  .cmp .v { font-family: "Bangers", "Big Shoulders Display", Impact, sans-serif; font-size: 50px; line-height: 1; opacity: .45; }
+  .cmp .v.r { text-align: right; }
+  .cmp .v.win { opacity: 1; }
+  .cmp .v.win::after { content: " ◀"; font-size: 30px; vertical-align: middle; }
+  .cmp .v.r.win::after { content: ""; } .cmp .v.r.win::before { content: "▶ "; font-size: 30px; vertical-align: middle; }
+{% endblock %}
+{% block meta %}{{ meta }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:96px">{{ (title_html or title)|safe }}</div>
+  <div class="sub">{{ sub }}</div>
+  <div class="duo">
+    <div class="side l">{% if a.photo %}<img class="p" src="{{ a.photo }}" alt="">{% else %}<img class="c crest" src="{{ a.crest }}" alt="">{% endif %}</div>
+    <div class="side r">{% if b.photo %}<img class="p" src="{{ b.photo }}" alt="">{% else %}<img class="c crest" src="{{ b.crest }}" alt="">{% endif %}</div>
+    <div class="vs">VS</div>
+  </div>
+  <div class="names">
+    <div><div class="n" data-fit="40">{{ a.name }}</div><div class="m">{{ a.line }}</div></div>
+    <div><div class="n" data-fit="40">{{ b.name }}</div><div class="m">{{ b.line }}</div></div>
+  </div>
+  <div class="cmp">
+    {% for r in rows %}
+    <div class="row"><div class="v {{ 'win' if r.win == 'l' }}">{{ r.l }}</div><div class="lab">{{ r.label }}</div><div class="v r {{ 'win' if r.win == 'r' }}">{{ r.r }}</div></div>
+    {% endfor %}
+  </div>
+{% endblock %}

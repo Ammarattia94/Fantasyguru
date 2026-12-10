@@ -10,8 +10,12 @@ from zoneinfo import ZoneInfo
 
 from .data import FPL, parse_time
 
-ORDER = ["roundup", "captain", "injuries", "price_changes", "fixtures", "suspension",
-         "review", "team_of_week", "buy_sell", "due_a_haul", "price_watch"]
+ORDER = ["roundup", "deadline", "captain", "injuries", "press", "price_changes", "fixtures", "dgw_alert", "history", "suspension",
+         "gk_picks", "def_picks", "mid_picks", "fwd_picks", "clean_sheets", "scout_xi", "price_week",
+         "review", "team_of_week", "flops", "club_points", "buy_sell", "due_a_haul",
+         "stat_of_day", "player_of_day", "versus", "hot", "budget", "differential", "set_pieces", "template_xi", "bonus_magnets", "fixture_runs",
+         "price_watch"]
+URGENT = {"roundup", "deadline", "captain"}     # these ignore the gap between posts and the quiet hours
 
 
 def _hhmm(value: str) -> time:
@@ -54,6 +58,10 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
             add("fixtures", f"fixtures:{gw}")
         if timedelta(0) < to_deadline <= timedelta(hours=float(sch["suspension_hours_before"])) and after("suspension_after"):
             add("suspension", f"suspension:{gw}")
+        # more gameweek posts: schedule.before_deadline = {kind: hours before the deadline}
+        for kind, hours in (sch.get("before_deadline") or {}).items():
+            if timedelta(0) < to_deadline <= timedelta(hours=float(hours)):
+                add(kind, f"{kind}:{gw}")
 
     if after("injuries") and _new_flags(state, fpl, now):
         add("injuries", f"injuries:{today}")
@@ -63,6 +71,14 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
         add("buy_sell", f"buy_sell:{today}")
     if after("price_watch"):
         add("price_watch", f"price_watch:{today}")
+    # more daily posts: schedule.daily = {kind: "HH:MM"}; once a week: schedule.weekly = {kind: "Mon HH:MM"}
+    for kind, at in (sch.get("daily") or {}).items():
+        if local.time() >= _hhmm(at):
+            add(kind, f"{kind}:{today}")
+    for kind, spec in (sch.get("weekly") or {}).items():
+        day, at = spec.split()
+        if local.strftime("%a") == day and local.time() >= _hhmm(at):
+            add(kind, f"{kind}:{today}")
 
     # after a gameweek: once FPL has finished checking its data, and only for a recent gameweek
     last = fpl.last_finished
@@ -71,9 +87,25 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
         for kind in ("review", "team_of_week", "due_a_haul"):
             if after(kind):
                 add(kind, f"{kind}:{gw}", gw=gw)
+        for kind, at in (sch.get("after_gameweek") or {}).items():
+            if local.time() >= _hhmm(at):
+                add(kind, f"{kind}:{gw}", gw=gw)
 
-    items.sort(key=lambda it: ORDER.index(it[0]))
+    items.sort(key=lambda it: ORDER.index(it[0]) if it[0] in ORDER else len(ORDER))
+    # spread the posts out: nothing but the urgent ones during the quiet hours or too soon after the last post
+    quiet = sch.get("quiet_hours")
+    if quiet and _in_window(local.time(), _hhmm(quiet[0]), _hhmm(quiet[1])):
+        return [it for it in items if it[0] in URGENT]
+    gap = float(sch.get("min_gap_minutes", 0) or 0)
+    last = max((p.get("at", "") for p in state.get("posts") or []), default="")
+    if gap and last and now - parse_time(last) < timedelta(minutes=gap):
+        return [it for it in items if it[0] in URGENT]
     return items
+
+
+def _in_window(t: time, start: time, end: time) -> bool:
+    """Is t inside start..end (the window may cross midnight)?"""
+    return start <= t < end if start <= end else (t >= start or t < end)
 
 
 def _new_flags(state: dict, fpl: FPL, now: datetime) -> bool:

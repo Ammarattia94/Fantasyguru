@@ -68,7 +68,7 @@ def _make(builder, kind: str, key: str, args: dict):
 
 def _manual_args(kind: str, fpl) -> dict:
     """Arguments for a post asked for by hand (workflow_dispatch / samples): the latest finished data."""
-    if kind in ("review", "team_of_week", "due_a_haul"):
+    if kind in ("review", "team_of_week", "due_a_haul", "flops", "club_points"):
         last = fpl.last_finished
         return {"gw": last["id"]} if last else {}
     if kind == "roundup":
@@ -189,6 +189,7 @@ def cmd_samples(args) -> int:
     state["prices"] = {str(e["id"]): e["now_cost"] - (e.get("cost_change_event") or 0) for e in fpl.elements}
     state["injuries_seen"] = stamp(now - timedelta(days=7))
     state["recent_calls"] = []
+    cfg.setdefault("schedule", {})["press_hours"] = 24 * 10     # previews: a week of team news, not only today's
     builder = Builder(cfg, state, fpl, now)
     out = Path(args.dir)
     out.mkdir(parents=True, exist_ok=True)

@@ -430,3 +430,8 @@ def provisional_bonus(bps: list[dict]) -> list[dict]:
         out += [{"value": award, "element": s["element"]} for s in groups[value]]
         place += len(groups[value])
     return out
+
+
+from . import more as _more  # noqa: E402  (more post types, added onto the Builder)
+
+_more.install(Builder)

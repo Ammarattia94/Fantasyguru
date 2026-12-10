@@ -1,0 +1,84 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from fantasyguru import more, schedule
+from fantasyguru.history import _same
+from fantasyguru.posts import BASES, TEMPLATE, TITLES
+from fantasyguru.render import html
+
+BRAND = {"name": "Fantasy Guru", "handle": "@x"}
+SCH = {"price_changes": "09:30", "injuries": "13:00", "buy_sell": "18:00", "price_watch": "21:00", "fixtures_hours_before": 72, "fixtures_after": "12:00",
+       "suspension_hours_before": 30, "suspension_after": "15:00", "captain_hours_before": 6, "review": "10:00", "team_of_week": "14:00",
+       "due_a_haul": "19:00"}
+
+
+class FakeFPL:
+    fixtures, elements = [], []
+    last_finished = None
+
+    def __init__(self, deadline="2026-12-12T13:30:00Z"):
+        self.next_event = {"id": 15, "deadline_time": deadline}
+
+
+def due(now, state=None, **extra):
+    cfg = {"display": {"timezone": "Africa/Cairo"}, "schedule": {**SCH, **extra}}
+    return [k for k, _, _ in schedule.due(cfg, state or {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z"}, FakeFPL(), now)]
+
+
+def test_every_new_post_type_has_a_headline_and_a_template():
+    assert set(more.KINDS) <= set(TITLES) and set(more.KINDS) <= set(TEMPLATE)
+    assert set(more.KINDS) <= set(schedule.ORDER)
+
+
+def test_daily_weekly_and_deadline_posts_become_due():
+    now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)     # Thursday 14:00 in Cairo, 49.5 hours before the deadline
+    kinds = due(now, daily={"stat_of_day": "11:00", "versus": "20:00"}, weekly={"set_pieces": "Thu 12:00", "hot": "Mon 12:00"},
+                before_deadline={"history": 60, "deadline": 3})
+    assert "stat_of_day" in kinds and "versus" not in kinds
+    assert "set_pieces" in kinds and "hot" not in kinds
+    assert "history" in kinds and "deadline" not in kinds
+
+
+def test_posts_are_spaced_out_and_quiet_at_night():
+    now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+    recent = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z", "posts": [{"at": "2026-12-10T11:40:00Z"}]}
+    assert due(now, recent, min_gap_minutes=50) == []
+    assert "price_changes" in due(now, recent, min_gap_minutes=10)
+    assert due(now, quiet_hours=["13:00", "15:00"]) == [] and due(now) != []
+    from datetime import time
+    assert schedule._in_window(time(3, 0), time(0, 30), time(9, 0)) and schedule._in_window(time(23, 50), time(23, 0), time(9, 0))
+    assert not schedule._in_window(time(12, 0), time(23, 0), time(9, 0))
+    last_call = datetime(2026, 12, 12, 11, 30, tzinfo=timezone.utc)   # two hours before the deadline
+    assert "captain" in due(last_call, recent | {"posts": [{"at": "2026-12-12T11:20:00Z"}]}, min_gap_minutes=50)
+
+
+def test_best_xi_is_a_legal_team():
+    pool = [{"id": i, "team": i % 8, "element_type": et, "v": 100 - i} for i, et in enumerate([1, 1] + [2] * 8 + [3] * 8 + [4] * 6)]
+    team = more._xi(pool, lambda e: e["v"])
+    count = lambda et: sum(e["element_type"] == et for e in team)  # noqa: E731
+    assert len(team) == 11 and count(1) == 1 and 3 <= count(2) <= 5 and 2 <= count(3) <= 5 and 1 <= count(4) <= 3
+    assert max(sum(e["team"] == t for e in team) for t in range(8)) <= 3
+
+
+def test_player_names_match_only_when_sure():
+    haaland = {"first_name": "Erling", "second_name": "Haaland", "web_name": "Haaland"}
+    assert _same(haaland, {"displayName": "Erling Haaland"})
+    assert _same({"first_name": "João Pedro", "second_name": "Junqueira de Jesus", "web_name": "João Pedro"}, {"displayName": "João Pedro"})
+    assert not _same(haaland, {"displayName": "Phil Foden"})
+    assert not _same(haaland, {"displayName": ""})
+
+
+@pytest.mark.parametrize("base", sorted(set(BASES.values())))
+def test_the_shared_designs_render_in_every_look(base):
+    row = {"name": "Haaland", "small": "MCI · FWD · £15.8m", "note": "vs CHE (H)", "num": "8.2", "label": "expected pts", "tone": "", "photo": "", "crest": "",
+           "chips": [{"label": "CHE", "d": 4}], "lines": [("Rodri:", "Knock")]}
+    page = html("list.html.j2", brand=BRAND, base=base, title_html="On <em>fire</em>", meta="GW15", sub="x", rows=[row], ranked=True, pics=True)
+    assert "Haaland" in page and "Rodri:" in page
+    side = {"name": "Salah", "line": "LIV · MID", "photo": "", "crest": ""}
+    page = html("versus.html.j2", brand=BRAND, base=base, title_html="Pick <em>one</em>", meta="GW15", sub="x", a=side, b=side,
+                rows=[{"label": "Form", "l": "8.2", "r": "6.1", "win": "l"}])
+    assert "Salah" in page and "win" in page
+    page = html("player.html.j2", brand=BRAND, base=base, meta="GW15", kicker="vs Chelsea", tone="", name="Haaland", line="MCI", photo="", crest="", rank="",
+                boxes=[{"num": "3", "label": "goals"}], fx=[], why="x", games=[{"when": "Apr 2026", "score": "CHE 0–3 MCI", "out": "2 goals", "played": True}])
+    assert "CHE 0–3 MCI" in page and "/" not in page.split('class="meta">')[1].split("<")[0]

@@ -2,15 +2,16 @@
 {# One player per slide: a big photo, the call, three numbers, his next fixtures and one line of why.
    Used after the cover in the buy/sell, due-a-haul and captain carousels. #}
 {% block style %}
-  .hero { position: relative; margin-top: 16px; height: 750px; flex: none; }
-  .hero .p { position: absolute; right: -70px; bottom: 0; height: 750px; filter: drop-shadow(-14px 8px 0 rgba(18,19,22,.18)); }
+  {% set hh = 750 if not games else [860 - 62 * games|length, 560]|max %}
+  .hero { position: relative; margin-top: 16px; height: {{ hh }}px; flex: none; }
+  .hero .p { position: absolute; right: -70px; bottom: 0; height: {{ hh }}px; filter: drop-shadow(-14px 8px 0 rgba(18,19,22,.18)); }
   .hero .c { position: absolute; right: 70px; bottom: 120px; width: 380px; height: 380px; }
   .hero .band { position: absolute; left: 0; top: 26px; bottom: auto; z-index: 4; width: 700px; }
   .hero .band .k { display: inline-block; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 30px; letter-spacing: 3px; padding: 8px 18px; text-transform: uppercase; }
   .hero .band .k.down { background: var(--down) !important; color: #fff !important; }
   .hero .band .n { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 150px; text-transform: uppercase; line-height: .92; margin-top: 16px;
-                   white-space: nowrap; width: 500px; overflow: hidden; padding: 6px 8px 10px 0; }
-  .hero .band .m { font-size: 31px; font-weight: 800; margin-top: 10px; }
+                   white-space: nowrap; width: 470px; overflow: hidden; padding: 6px 8px 10px 0; }
+  .hero .band .m { font-size: 31px; font-weight: 800; margin-top: 10px; max-width: {{ 430 if games else 560 }}px; line-height: 1.25; }
   .hero .band .rank { margin-top: 26px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 230px; line-height: .8; opacity: .16; }
   .facts { display: grid; grid-template-columns: repeat({{ boxes|length }}, 1fr); gap: 16px; position: relative; z-index: 3; }
   .box { background: var(--card); border-radius: 18px; padding: 16px 20px 14px; box-shadow: 0 3px 0 rgba(18,19,22,.12); min-width: 0; }
@@ -21,9 +22,13 @@
   .fxr .lab { font-weight: 900; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: var(--mute); width: 92px; line-height: 1.1; }
   .fxr .chip { flex: 1; font-size: 29px; padding: 11px 6px; border-radius: 10px; }
   .why { margin-top: 20px; font-size: 34px; font-weight: 700; line-height: 1.25; }
+  .gl { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .gr { display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center; font-size: 27px; font-weight: 800; padding: 9px 18px; border-radius: 10px; background: var(--card); }
+  .gr .d { color: var(--mute); font-size: 22px; letter-spacing: 1px; text-transform: uppercase; } .gr .o { font-weight: 900; }
+  .gr.out { opacity: .55; }
   .swipe { margin-top: 10px; font-weight: 900; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: var(--mute); }
 {% endblock %}
-{% block meta %}{{ meta }} · {{ idx }}/{{ total }}{% endblock %}
+{% block meta %}{{ meta }}{% if total %} · {{ idx }}/{{ total }}{% endif %}{% endblock %}
 {% block content %}
   <div class="hero">
     {% if photo %}<img class="p" src="{{ photo }}" alt="">{% else %}<img class="c crest" src="{{ crest }}" alt="">{% endif %}
@@ -37,6 +42,7 @@
   <div class="facts">
     {% for b in boxes %}<div class="box {{ 'dark' if loop.first }}"><div class="num" data-fit="40">{{ b.num }}</div><div class="l">{{ b.label }}</div></div>{% endfor %}
   </div>
+  {% if games %}<div class="gl">{% for g in games %}<div class="gr {{ 'out' if not g.played }}"><span class="d">{{ g.when }}</span><span>{{ g.score }}</span><span class="o">{{ g.out }}</span></div>{% endfor %}</div>{% endif %}
   {% if fx %}<div class="fxr"><span class="lab">Next</span>{% for f in fx %}<span class="chip fdr{{ f.d }}">{{ f.label }}</span>{% endfor %}</div>{% endif %}
   <div class="why">{{ why }}</div>
 {% endblock %}
