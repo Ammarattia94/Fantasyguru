@@ -11,6 +11,7 @@
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
   "press:2026-12-10": "2026-12-10T19:01:47Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
+  "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
   "team_of_week:14": "2026-12-10T12:04:55Z"
  },
@@ -95,6 +96,14 @@
    "permalink": "https://www.instagram.com/p/Dgx9T5lmv9D/",
    "summary": "Best goalkeepers: Tzolakis",
    "theme": "guru"
+  },
+  {
+   "at": "2026-12-10T20:03:37Z",
+   "kind": "quiz",
+   "media_id": "18134855698826665",
+   "permalink": "https://www.instagram.com/reel/Dgx96AxIY_I/",
+   "summary": "Quiz Reel: Who scored the most goals in 2025/26?",
+   "theme": "popart reel"
   }
  ],
  "prices": {
@@ -778,6 +787,9 @@
   "98": 50,
   "99": 50
  },
+ "quiz_seen": [
+  "most_goals:2025/26:79-154-249"
+ ],
  "recent_calls": [
   411,
   346,
