@@ -18,10 +18,10 @@ from nacl import encoding, public
 OWNER, REPO = "Ammarattia94", "fantasyguru"
 API = f"https://api.github.com/repos/{OWNER}/{REPO}"
 
-def ask(label: str) -> str:
+def ask(label: str, optional: bool = False) -> str:
     while True:
         value = getpass.getpass(f"  {label}: ").strip()
-        if value:
+        if value or optional:
             return value
         print("    (empty, try again)")
 
@@ -61,6 +61,14 @@ def main() -> None:
     print(f"    Instagram OK: @{username}")
 
     values = {"IG_ACCESS_TOKEN": ig_token, "IG_USER_ID": ig_id}
+    print("\n  Telegram alerts (optional: press Enter to skip). You can reuse the bot you already have.")
+    tg_token = ask("Telegram bot token (from @BotFather)", optional=True)
+    if tg_token:
+        r = httpx.get(f"https://api.telegram.org/bot{tg_token}/getMe")
+        if r.status_code != 200:
+            sys.exit("Telegram rejected that bot token.")
+        print(f"    Telegram OK: @{r.json()['result'].get('username')}")
+        values |= {"TELEGRAM_BOT_TOKEN": tg_token, "TELEGRAM_CHAT_ID": ask("Telegram chat ID (a number)")}
     for name, value in values.items():
         enc = base64.b64encode(box.encrypt(value.encode())).decode()
         r = gh.put(f"{API}/actions/secrets/{name}", json={"encrypted_value": enc, "key_id": key.json()["key_id"]})
