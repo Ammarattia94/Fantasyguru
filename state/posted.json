@@ -5,7 +5,8 @@
   "injuries:2026-12-10": "2026-12-10T11:37:50Z",
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
-  "review:14": "2026-12-10T11:41:58Z"
+  "review:14": "2026-12-10T11:41:58Z",
+  "team_of_week:14": "2026-12-10T12:04:55Z"
  },
  "injuries_seen": "2026-12-10T07:00:06.082425Z",
  "posts": [
@@ -23,6 +24,14 @@
    "media_id": "17905605147606848",
    "permalink": "https://www.instagram.com/p/DgxGSK_D0iK/",
    "summary": "GW15 fixtures",
+   "theme": "comic"
+  },
+  {
+   "at": "2026-12-10T12:04:55Z",
+   "kind": "team_of_week",
+   "media_id": "18107809529382081",
+   "permalink": "https://www.instagram.com/p/DgxHJn-j4J3/",
+   "summary": "Team of GW14",
    "theme": "comic"
   }
  ],
