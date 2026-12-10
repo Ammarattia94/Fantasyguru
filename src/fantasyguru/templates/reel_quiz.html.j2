@@ -62,10 +62,15 @@
   #follow { top: 1412px; }
   #follow span { background: var(--follow-bg); border: 5px solid var(--ink); color: #fff; font-size: 44px; padding: 12px 34px 6px; border-radius: 16px; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  /* The cover: the profile grid only shows the middle of it (a 3:4 or a square crop), so the whole question
+     and its options move down into the middle square (y 420-1500). */
+  #stage { position: absolute; inset: 0; }
+  body.cover #stage { transform: translateY(236px); }
 </style>
 </head>
 <body>
 <div class="rays" id="rays"></div><div class="dots"></div>
+<div id="stage">
 <div class="abs" id="top"><span class="b logo">FANTASY GURU</span><span class="b stamp ink" id="stamp">FPL QUIZ</span></div>
 <div class="abs" id="kick"><span class="b">{{ q.kicker }}</span></div>
 <div class="abs" id="q"><div class="bubble ink{{ ' hero' if q.hero }}" id="bubble">
@@ -86,6 +91,7 @@
 <div class="abs" id="ask"><span class="b">Comment A, B or C before the buzzer!</span></div>
 <div class="abs" id="cta"><span class="b ink" id="fact">{{ q.fact }}</span></div>
 <div class="abs" id="follow"><span class="b">New quiz every day · {{ handle }}</span></div>
+</div>
 <div id="flash"></div>
 <script>
   const T = {{ timeline | tojson }};

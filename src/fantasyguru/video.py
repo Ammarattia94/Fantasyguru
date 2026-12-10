@@ -84,8 +84,9 @@ def render_reel(doc: str, tl: dict, out: Path, sound=quiz_sound) -> tuple[Path, 
             except Exception:
                 page.set_content(doc, wait_until="load")
             page.evaluate("document.fonts.ready.then(() => window.fit && window.fit())")
-            page.evaluate(f"seek({tl['cover']})")
+            page.evaluate(f"document.body.classList.add('cover'); seek({tl['cover']})")     # laid out for the profile grid
             page.screenshot(path=str(cover), type="jpeg", quality=92)
+            page.evaluate("document.body.classList.remove('cover')")
             for i in range(frames):
                 page.evaluate(f"seek({i / FPS:.4f})")
                 proc.stdin.write(page.screenshot(type="jpeg", quality=92))
