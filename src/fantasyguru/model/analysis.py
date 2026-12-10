@@ -67,6 +67,8 @@ class Player:
     news: str
     net_transfers: int
     price_change: float
+    transfers_in: int = 0   # managers who bought him this gameweek
+    transfers_out: int = 0  # managers who sold him this gameweek
     projected: float = 0.0
     fixture_ease: float = 0.0
     fixtures: list[Fixture] = field(default_factory=list)
@@ -109,10 +111,11 @@ class Analysis:
         return [p for p in self.players if p.minutes >= min_minutes]
 
     def transfers_in(self, min_minutes: int, n: int = 5) -> list[Player]:
+        """Best projected players that managers are really buying this week (more in than out)."""
         caps = {"GKP": 1, "DEF": 2, "MID": 2, "FWD": 2}
         picks: list[Player] = []
         for p in sorted(self.eligible(min_minutes), key=lambda p: p.projected, reverse=True):
-            if not p.available or caps[p.pos] == 0:
+            if not p.available or caps[p.pos] == 0 or p.net_transfers <= 0:
                 continue
             caps[p.pos] -= 1
             picks.append(p)
@@ -121,27 +124,31 @@ class Analysis:
         return picks
 
     def sell(self, min_minutes: int, n: int = 5) -> list[tuple[Player, str]]:
-        """Popular players (>=5% owned) with a concrete reason to move them on."""
-        by_pos: dict[str, list[float]] = {}
-        for p in self.eligible(min_minutes):
-            by_pos.setdefault(p.pos, []).append(p.projected)
-        top_pos = {pos: sorted(v, reverse=True)[min(9, len(v) - 1)] for pos, v in by_pos.items()}
+        """Fit, popular players that managers are really selling this week AND whose points have dried up.
 
+        A call needs both kinds of evidence:
+          the market   more managers sold him than bought him this gameweek, in real numbers
+          the pitch    his recent form is well under his season average (or simply poor)
+        Never a sell: a player in form, a player with a friendly home game next whose form is still fine,
+        or an injured/suspended player (those belong to the injury post, and their owners have already moved).
+        Fixture difficulty alone is never a reason.
+        """
+        pool = [p for p in self.players if p.ownership >= 5.0 and p.minutes >= min_minutes and p.available and p.net_transfers < 0]
+        if not pool:
+            return []
+        floor = max(3_000, 0.15 * max(-p.net_transfers for p in pool))  # ignore trickles next to the week's big exits
         out: list[tuple[float, Player, str]] = []
-        for p in self.players:
-            if p.ownership < 5.0 or p.minutes < min_minutes:
+        for p in pool:
+            sold = -p.net_transfers
+            in_form = p.form >= 5.0 or p.form >= p.ppg
+            poor = p.form < 3.0 or p.form <= 0.75 * p.ppg
+            nxt = p.fixtures[0] if p.fixtures else None
+            kind_game = bool(nxt and nxt.home and nxt.difficulty <= 3 and p.form >= 3.0)
+            if sold < floor or in_form or not poor or kind_game:
                 continue
-            reason, weight = "", 0.0
-            if not p.available:
-                reason, weight = (p.news or "Flagged as doubtful"), 3.0
-            elif p.fixture_ease < 0.8 * len(self.horizon) and p.projected < top_pos.get(p.pos, 0):
-                reason, weight = "Tough run of fixtures", 2.0
-            elif p.form < 0.6 * p.ppg and p.ppg >= 3:
-                reason, weight = f"Form dropped to {p.form:.1f} (season {p.ppg:.1f})", 1.5
-            elif p.net_transfers < -50_000:
-                reason, weight = f"{abs(p.net_transfers):,} net transfers out: price drop risk", 1.0
-            if reason:
-                out.append((weight * p.ownership, p, reason))
+            drop = max(0.0, min(1.0, (p.ppg - p.form) / p.ppg)) if p.ppg > 0 else 0.0
+            reason = f"Form {p.form:.1f} (season {p.ppg:.1f}) · sold by {sold:,} managers this week"
+            out.append((sold * (0.5 + drop), p, reason))
         out.sort(key=lambda t: t[0], reverse=True)
         return [(p, r) for _, p, r in out[:n]]
 
@@ -215,6 +222,8 @@ def analyse(bootstrap: dict, fixtures: list, horizon_gws: int = 4, now: datetime
             status=e.get("status", "a"),
             news=e.get("news") or "",
             net_transfers=int(e.get("transfers_in_event") or 0) - int(e.get("transfers_out_event") or 0),
+            transfers_in=int(e.get("transfers_in_event") or 0),
+            transfers_out=int(e.get("transfers_out_event") or 0),
             price_change=(e.get("cost_change_event") or 0) / 10,
             fixtures=fx,
         )

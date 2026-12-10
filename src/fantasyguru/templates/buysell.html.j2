@@ -21,9 +21,9 @@
 {% block meta %}GW{{ gw }} · {{ gw_range }}{% endblock %}
 {% block content %}
   <div class="title" style="font-size:112px">{{ (title_html or "<em>Buy</em> · <em class=\"down\">sell</em>")|safe }}</div>
-  <div class="sub">By the numbers: expected points, form, next 4 fixtures</div>
-  {% for side, label, rows in [("up", "Buy", buys), ("down", "Sell", sells)] %}
-  <div class="sec {{ side }}">{{ label }}<small>{{ "best projected points" if side == "up" else "tough run or poor numbers" }}</small></div>
+  <div class="sub">What managers are really doing this week, backed by form</div>
+  {% for side, label, rows in [("up", "Buy", buys), ("down", "Sell", sells)] %}{% if rows %}
+  <div class="sec {{ side }}">{{ label }}<small>{{ "being bought · best projected points" if side == "up" else "being sold · form has dropped" }}</small></div>
   {% for r in rows %}
   <div class="row {{ side }}">
     <div class="ph">{% if r.photo %}<img class="p" src="{{ r.photo }}" alt="">{% else %}<img class="c crest" src="{{ r.crest }}" alt="">{% endif %}</div>
@@ -32,5 +32,5 @@
     <div class="stat"><div class="num">{{ r.stat }}</div><small>{{ r.stat_label }}</small></div>
   </div>
   {% endfor %}
-  {% endfor %}
+  {% endif %}{% endfor %}
 {% endblock %}

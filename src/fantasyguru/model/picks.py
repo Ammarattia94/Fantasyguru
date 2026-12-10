@@ -76,6 +76,10 @@ def _hard(p: Player) -> int:
 
 def _buy_facts(p: Player, tag: str) -> list[str]:
     facts = [f"Form {p.form:.1f}"]
+    if tag == "TOP PICK" and p.net_transfers > 0:   # what managers are really doing, first
+        nxt = p.fixtures[0].label if p.fixtures else ""
+        return [f"Bought by {p.transfers_in:,} managers this week", f"Form {p.form:.1f} (season {p.ppg:.1f})",
+                f"Next: {nxt}" if nxt else f"{p.ownership:.1f}% owned"]
     facts.append(f"{p.xgi90:.2f} xGI per 90" if p.pos != "GKP" and p.xgi90 > 0 else f"{p.ppg:.1f} pts per game")
     if tag == "DIFFERENTIAL":
         facts.insert(0, f"Only {p.ownership:.1f}% owned")
@@ -89,6 +93,10 @@ def _buy_facts(p: Player, tag: str) -> list[str]:
 
 
 def _sell_facts(p: Player, reason: str) -> list[str]:
+    if "sold by" in reason:   # the evidence-based call: market first, then form, then what is next
+        nxt = p.fixtures[0].label if p.fixtures else ""
+        return [f"Sold by {p.transfers_out:,} managers this week", f"Form {p.form:.1f} (season {p.ppg:.1f})",
+                f"Next: {nxt}" if nxt else f"{p.ownership:.1f}% owned"]
     facts = [reason if len(reason) <= 46 else reason[:45].rstrip() + "…"]
     if _hard(p) >= 2 and "fixture" not in reason.lower():
         facts.append(f"{_hard(p)} tough fixtures in {len(p.fixtures)}")

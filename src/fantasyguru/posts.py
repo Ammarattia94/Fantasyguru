@@ -195,16 +195,19 @@ class Builder:
         def row(c, side):
             pl, el = c.player, self.fpl.E[c.player.id]
             return {"name": pl.name, "team": pl.team, "pos": pl.pos, "price": f"{pl.price:.1f}",
-                    "why": " · ".join(c.facts[:2]) if side == "up" else c.reason,
+                    "why": " · ".join(c.facts[:2]), "facts": c.facts, "side": side, "form": f"{pl.form:.1f}", "ppg": f"{pl.ppg:.1f}",
+                    "own": f"{pl.ownership:.1f}", "moved": f"{(pl.transfers_in if side == 'up' else pl.transfers_out):,}",
                     "photo": self.img.photo(el), "crest": self.img.badge(el["team"]),
                     "fx": [{"label": f"{f.opponent}{'' if f.home else ' a'}", "d": f.difficulty} for f in pl.fixtures[:4]],
-                    "stat": f"{pl.projected:.1f}", "stat_label": f"pts {p.gw_range}"}
+                    "stat": f"{pl.projected:.1f}" if side == "up" else f"{pl.form:.1f}",
+                    "stat_label": f"pts {p.gw_range}" if side == "up" else "form now"}
         buys, sells = [row(c, "up") for c in p.buys], [row(c, "down") for c in p.sells]
         page = self.page("buy_sell", gw=p.gw, gw_range=p.gw_range, buys=buys, sells=sells)
         cap = self.caption(f"🟢 Recruit · 🔴 Banish ({p.gw_range})", "",
                            *[f"BUY {b['name']} ({b['team']}, £{b['price']}m): {b['stat']} projected pts" for b in buys],
                            *[f"SELL {s['name']} ({s['team']}): {s['why']}" for s in sells], "",
-                           "Projections from form, expected goal involvement, minutes and fixtures. Agree? 👇")
+                           "Buys: managers are buying them and the numbers back it. Sells: fit players whose form has dropped "
+                           "and who are being sold right now. Agree? 👇")
         ids = [c.player.id for c in p.cards]
         return Post("buy_sell", key, [page], cap, "Buy / sell", {"recent_calls": ids})
 
