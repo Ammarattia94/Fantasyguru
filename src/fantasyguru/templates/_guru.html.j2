@@ -123,7 +123,7 @@
     document.querySelectorAll("[data-fit]").forEach(el => {
       let size = parseFloat(getComputedStyle(el).fontSize);
       const min = parseFloat(el.dataset.fit) || 20;
-      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && size > min) { size -= 1; el.style.fontSize = size + "px"; }
+      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && size > min) { size -= 1; el.style.setProperty("font-size", size + "px", "important"); }
     });
   };
 </script>

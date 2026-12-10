@@ -1,0 +1,42 @@
+{% extends base|default("_base.html.j2") %}
+{# One player per slide: a big photo, the call, three numbers, his next fixtures and one line of why.
+   Used after the cover in the buy/sell, due-a-haul and captain carousels. #}
+{% block style %}
+  .hero { position: relative; margin-top: 16px; height: 750px; flex: none; }
+  .hero .p { position: absolute; right: -70px; bottom: 0; height: 750px; filter: drop-shadow(-14px 8px 0 rgba(18,19,22,.18)); }
+  .hero .c { position: absolute; right: 70px; bottom: 120px; width: 380px; height: 380px; }
+  .hero .band { position: absolute; left: 0; top: 26px; bottom: auto; z-index: 4; width: 700px; }
+  .hero .band .k { display: inline-block; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 30px; letter-spacing: 3px; padding: 8px 18px; text-transform: uppercase; }
+  .hero .band .k.down { background: var(--down) !important; color: #fff !important; }
+  .hero .band .n { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 150px; text-transform: uppercase; line-height: .92; margin-top: 16px;
+                   white-space: nowrap; width: 500px; overflow: hidden; padding: 6px 8px 10px 0; }
+  .hero .band .m { font-size: 31px; font-weight: 800; margin-top: 10px; }
+  .hero .band .rank { margin-top: 26px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 230px; line-height: .8; opacity: .16; }
+  .facts { display: grid; grid-template-columns: repeat({{ boxes|length }}, 1fr); gap: 16px; position: relative; z-index: 3; }
+  .box { background: var(--card); border-radius: 18px; padding: 16px 20px 14px; box-shadow: 0 3px 0 rgba(18,19,22,.12); min-width: 0; }
+  .box .num { font-size: 82px; white-space: nowrap; }
+  .box .l { font-weight: 800; font-size: 21px; letter-spacing: 1px; text-transform: uppercase; color: var(--mute); margin-top: 6px; line-height: 1.2; }
+  .box.dark { background: var(--ink); color: var(--paper); } .box.dark .num { color: var(--up); } .box.dark .l { color: var(--paper); opacity: .8; }
+  .fxr { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .fxr .lab { font-weight: 900; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: var(--mute); width: 92px; line-height: 1.1; }
+  .fxr .chip { flex: 1; font-size: 29px; padding: 11px 6px; border-radius: 10px; }
+  .why { margin-top: 20px; font-size: 34px; font-weight: 700; line-height: 1.25; }
+  .swipe { margin-top: 10px; font-weight: 900; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: var(--mute); }
+{% endblock %}
+{% block meta %}{{ meta }} · {{ idx }}/{{ total }}{% endblock %}
+{% block content %}
+  <div class="hero">
+    {% if photo %}<img class="p" src="{{ photo }}" alt="">{% else %}<img class="c crest" src="{{ crest }}" alt="">{% endif %}
+    <div class="band"><span class="k {{ tone }}">{{ kicker }}</span>
+      {# the name stays left of the player's head: long two-part names go on two lines #}
+      {% set parts = name.replace("-", "- ").split(" ") %}
+      <div class="n" data-fit="64">{% if name|length > 10 and parts|length > 1 %}{{ parts[0] }}<br>{{ parts[1:]|join(" ") }}{% else %}{{ name }}{% endif %}</div>
+      <div class="m">{{ line }}</div>
+      {% if rank %}<div class="rank">{{ rank }}</div>{% endif %}</div>
+  </div>
+  <div class="facts">
+    {% for b in boxes %}<div class="box {{ 'dark' if loop.first }}"><div class="num" data-fit="40">{{ b.num }}</div><div class="l">{{ b.label }}</div></div>{% endfor %}
+  </div>
+  {% if fx %}<div class="fxr"><span class="lab">Next</span>{% for f in fx %}<span class="chip fdr{{ f.d }}">{{ f.label }}</span>{% endfor %}</div>{% endif %}
+  <div class="why">{{ why }}</div>
+{% endblock %}

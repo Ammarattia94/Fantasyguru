@@ -87,6 +87,23 @@ class Builder:
             ctx.update(base=self.base, title_html=TITLES[kind](ctx))
         return html(TEMPLATE[kind], **ctx)
 
+    def slides(self, meta: str, cards: list[dict]) -> list[str]:
+        """One slide per player (big photo, the call, three numbers, next fixtures), after a post's cover."""
+        ctx = {"brand": self.brand, "meta": meta, "total": len(cards) + 1}
+        if self.base != "_base.html.j2":
+            ctx["base"] = self.base
+        return [html("player.html.j2", **ctx, idx=i, **c) for i, c in enumerate(cards, start=2)]
+
+    def next_fx(self, team_id: int, n: int = 4) -> list[dict]:
+        """A team's next fixtures as chips: opponent ("a" = away) and FPL difficulty."""
+        out = []
+        for f in sorted((f for f in self.fpl.fixtures if not f.get("finished") and f.get("event") and team_id in (f["team_h"], f["team_a"])),
+                        key=lambda f: (f["event"], f.get("kickoff_time") or "")):
+            home = f["team_h"] == team_id
+            out.append({"label": self.fpl.short(f["team_a"] if home else f["team_h"]) + ("" if home else " a"),
+                        "d": f["team_h_difficulty"] if home else f["team_a_difficulty"]})
+        return out[:n]
+
     def caption(self, *lines: str) -> str:
         body = "\n".join(lines).strip()
         return f"{body}\n\n{self.brand['handle']} · data: official FPL\n" + " ".join(self.cfg.get("hashtags", []))
@@ -203,13 +220,24 @@ class Builder:
                     "stat_label": f"pts {p.gw_range}" if side == "up" else "form now"}
         buys, sells = [row(c, "up") for c in p.buys], [row(c, "down") for c in p.sells]
         page = self.page("buy_sell", gw=p.gw, gw_range=p.gw_range, buys=buys, sells=sells)
+
+        def card(r, i, n):
+            up = r["side"] == "up"
+            last = ({"num": r["stat"], "label": f"projected points {p.gw_range}"} if up else {"num": r["own"] + "%", "label": "of managers still own him"})
+            return {"kicker": f"{'Recruit' if up else 'Banish'} {i} of {n}", "tone": "" if up else "down", "name": r["name"],
+                    "line": f"{r['team']} · {r['pos']} · £{r['price']}m", "photo": r["photo"], "crest": r["crest"], "fx": r["fx"],
+                    "boxes": [{"num": r["moved"], "label": f"managers {'bought' if up else 'sold'} him this week"},
+                              {"num": r["form"], "label": f"form now · season average {r['ppg']}"}, last],
+                    "why": ("Managers are piling in and the numbers back it." if up else "Fit, but the points have dried up and his owners are leaving.")}
+        cards = [card(r, i, len(buys)) for i, r in enumerate(buys, 1)] + [card(r, i, len(sells)) for i, r in enumerate(sells, 1)]
+        pages = [page] + self.slides(f"GW{p.gw}", cards)
         cap = self.caption(f"🟢 Recruit · 🔴 Banish ({p.gw_range})", "",
                            *[f"BUY {b['name']} ({b['team']}, £{b['price']}m): {b['stat']} projected pts" for b in buys],
                            *[f"SELL {s['name']} ({s['team']}): {s['why']}" for s in sells], "",
                            "Buys: managers are buying them and the numbers back it. Sells: fit players whose form has dropped "
                            "and who are being sold right now. Agree? 👇")
         ids = [c.player.id for c in p.cards]
-        return Post("buy_sell", key, [page], cap, "Buy / sell", {"recent_calls": ids})
+        return Post("buy_sell", key, pages, cap, "Buy / sell", {"recent_calls": ids})
 
     # ---- gameweek ---------------------------------------------------------------------------
     def fixtures(self, key: str) -> Post | Skip:
@@ -245,16 +273,26 @@ class Builder:
             return Skip("captain", key, "no candidates")
 
         def row(e):
-            return {"name": e["web_name"], "fixture": "vs " + " + ".join(opp[e["team"]]), "ep": e["ep_next"],
+            return {"name": e["web_name"], "fixture": "vs " + " + ".join(opp[e["team"]]), "ep": e["ep_next"], "team_id": e["team"],
+                    "team": self.fpl.short(e["team"]), "pos": POS[e["element_type"]], "price": self.price(e), "form": e["form"], "own": self.own(e),
+                    "xgi": f"{float(e['expected_goal_involvements_per_90']):.2f}",
                     "photo": self.img.photo(e), "crest": self.img.badge(e["team"]),
                     "why": f"Form {e['form']} · xGI per 90 {float(e['expected_goal_involvements_per_90']):.2f} · {self.own(e)}% owned"}
         top = row(caps[0])
         deadline = self.local(nxt["deadline_time"]).strftime("%a %H:%M")
-        page = self.page("captain", gw=nxt["id"], deadline=deadline, top=top, rest=[row(e) for e in caps[1:]], bubble="Captain me!")
+        rows = [row(e) for e in caps]
+        page = self.page("captain", gw=nxt["id"], deadline=deadline, top=top, rest=rows[1:], bubble="Captain me!")
+        cards = [{"kicker": "Our captain" if i == 1 else f"Captain pick {i}", "tone": "", "name": r["name"], "rank": f"#{i}",
+                  "line": f"{r['team']} · {r['pos']} · £{r['price']}m · {r['fixture']}", "photo": r["photo"], "crest": r["crest"],
+                  "fx": self.next_fx(r["team_id"]),
+                  "boxes": [{"num": r["ep"], "label": "expected points this gameweek"}, {"num": r["form"], "label": "form"},
+                            {"num": r["own"] + "%", "label": "of managers own him"}],
+                  "why": f"{r['xgi']} expected goal involvements every 90 minutes."} for i, r in enumerate(rows, 1)]
+        pages = [page] + self.slides(f"GW{nxt['id']} captain", cards)
         cap = self.caption(f"👑 GW{nxt['id']} captain: {top['name']} {top['fixture']}", f"{top['ep']} expected points (official FPL)", "",
                            *[f"{i}. {e['web_name']} — {e['ep_next']} pts" for i, e in enumerate(caps[1:], start=2)], "",
                            f"⏰ Deadline {deadline}. Who's wearing your armband? 👇")
-        return Post("captain", key, [page], cap, f"Captain: {top['name']}")
+        return Post("captain", key, pages, cap, f"Captain: {top['name']}")
 
     def suspension(self, key: str) -> Post | Skip:
         risk = self.by_ownership([e for e in self.fpl.elements
@@ -346,15 +384,22 @@ class Builder:
             return Skip("due_a_haul", key, "nobody due")
         mx = max(float(e["expected_goal_involvements"]) for e in due) or 1
         rows = [{"name": e["web_name"], "team": self.fpl.short(e["team"]), "price": self.price(e), "own": self.own(e),
-                 "photo": self.img.photo(e), "crest": self.img.badge(e["team"]),
+                 "photo": self.img.photo(e), "crest": self.img.badge(e["team"]), "team_id": e["team"], "pos": POS[e["element_type"]],
                  "xgi": f"{float(e['expected_goal_involvements']):.1f}", "ga": e["goals_scored"] + e["assists"],
                  "xw": round(100 * float(e["expected_goal_involvements"]) / mx), "rw": round(100 * (e["goals_scored"] + e["assists"]) / mx),
                  "gap": f"{gap(e):.1f}"} for e in due]
         page = self.page("due_a_haul", gw=gw, rows=rows)
+        cards = [{"kicker": "About to explode", "tone": "", "name": r["name"], "rank": f"#{i}",
+                  "line": f"{r['team']} · {r['pos']} · £{r['price']}m · {r['own']}% owned", "photo": r["photo"], "crest": r["crest"],
+                  "fx": self.next_fx(r["team_id"]),
+                  "boxes": [{"num": "+" + r["gap"], "label": "goals + assists he is owed"}, {"num": r["xgi"], "label": "expected goals + assists"},
+                            {"num": str(r["ga"]), "label": "actual goals + assists"}],
+                  "why": "The chances are there. The returns have not caught up yet."} for i, r in enumerate(rows, 1)]
+        pages = [page] + self.slides(f"After GW{gw}", cards)
         cap = self.caption("💥 About to explode", "Creating far more than they've scored this season:", "",
                            *[f"{r['name']} ({r['team']}, £{r['price']}m): {r['xgi']} expected vs {r['ga']} actual goals + assists" for r in rows], "",
                            "Buy before it turns? 👇")
-        return Post("due_a_haul", key, [page], cap, "Due a haul")
+        return Post("due_a_haul", key, pages, cap, "Due a haul")
 
 
 def themes(cfg: dict) -> list[str]:
