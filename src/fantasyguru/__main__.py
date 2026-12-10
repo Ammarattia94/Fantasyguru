@@ -134,10 +134,13 @@ def cmd_publish(args) -> int:
     except Exception as exc:
         notify.send(f"❌ Fantasy Guru: posting {manifest['summary']} failed: {exc}")
         raise
+    link = ig.permalink(media)
     state = st.load()
     st.apply(state, {**manifest.get("state_update", {}), "done": {manifest["key"]: stamp()}})
+    # a short history of real posts (skipped ones are only in "done"), for the dashboard
+    state["posts"] = (state.get("posts") or [])[-199:] + [{"kind": manifest["kind"], "summary": manifest["summary"], "theme": manifest.get("theme", ""),
+                                                           "media_id": media, "permalink": link or "", "at": stamp()}]
     st.save(state)
-    link = ig.permalink(media)
     print(f"posted {manifest['summary']}: {link or media}")
     notify.send(f"✅ Fantasy Guru posted: {manifest['summary']}\n{link}")
     return 0

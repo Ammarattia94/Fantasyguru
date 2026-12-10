@@ -31,7 +31,7 @@
   .fdr3 { background: #d9d4c7; color: var(--ink); }
   .fdr4 { background: var(--down); color: #fff; }
   .fdr5 { background: #8f1d1d; color: #fff; }
-  .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; padding-top: 18px;
+  .footer { margin-top: auto; display: flex; justify-content: flex-end; align-items: baseline; padding-top: 18px;
             border-top: 3px solid var(--ink); font-weight: 700; font-size: 22px; color: var(--mute); }
   .footer b { color: var(--ink); font-weight: 900; font-size: 26px; }
   {% block style %}{% endblock %}
@@ -45,7 +45,7 @@
     <div class="meta">{% block meta %}{% endblock %}</div>
   </div>
   {% block content %}{% endblock %}
-  <div class="footer"><span>{% block source %}Data: official FPL API{% endblock %}</span><b>{{ brand.handle }}</b></div>
+  <div class="footer">{# no data-source line: the footer is the handle only #}<b>{{ brand.handle }}</b></div>
 </div>
 <script>
   window.fitText = () => {

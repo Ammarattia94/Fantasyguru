@@ -14,13 +14,30 @@
   .st { flex: none; width: 150px; text-align: center; }
   .st .num { font-size: 66px; color: var(--down); }
   .row.d .st .num { color: var(--doubt); }
+  /* one or two players: big cards, so the page is never half empty */
+  .rows.few { justify-content: center; gap: 26px; }
+  .rows.few .row { flex: 0 1 auto; max-height: none; display: grid; grid-template-columns: 300px 1fr; gap: 10px 34px; padding: 22px 30px 22px 22px; align-items: center; }
+  .rows.few .ph { width: 300px; height: 300px; grid-row: span 2; }
+  .rows.few .ph img.p { width: 300px; height: 375px; top: 8px; }
+  .rows.few .ph img.c { width: 190px; height: 190px; }
+  .rows.few .n { font-size: 76px; line-height: 1; white-space: normal; }
+  .rows.few .n span { display: block; margin: 10px 0 0; font-size: 30px; }
+  .rows.few .news { font-size: 36px; max-height: none; margin-top: 16px; font-weight: 600; }
+  .rows.few .st { width: auto; text-align: left; display: flex; align-items: baseline; gap: 16px; align-self: end; }
+  .rows.few .st .num { font-size: 130px; }
+  .rows.few .st small { font-size: 26px; }
+  .rows.one .row { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 34px; }
+  .rows.one .ph { width: 420px; height: 420px; grid-row: auto; }
+  .rows.one .ph img.p { width: 420px; height: 525px; }
+  .rows.one .st { align-self: center; }
   .st small { display: block; font-weight: 800; font-size: 17px; letter-spacing: 1px; text-transform: uppercase; color: var(--mute); }
 {% endblock %}
 {% block meta %}Before GW{{ gw }}{% endblock %}
 {% block content %}
   <div class="title" style="font-size:118px">{{ (title_html or "Injury <em class=\"down\">news</em>")|safe }}</div>
-  <div class="sub">New flags this week, most-owned first</div>
-  <div class="rows">
+  <div class="sub">{{ "The latest flag from FPL" if rows|length == 1 else "New flags, most-owned first" }}</div>
+  {% set n = rows|length %}
+  <div class="rows {{ 'few' if n <= 2 }} {{ 'one' if n == 1 }}" style="{{ 'zoom: 1.32' if n == 3 else 'zoom: 1.12' if n == 4 }}">
     {% for r in rows %}
     <div class="row {{ r.cls }}">
       <div class="ph">{% if r.photo %}<img class="p" src="{{ r.photo }}" alt="">{% else %}<img class="c crest" src="{{ r.crest }}" alt="">{% endif %}</div>
@@ -30,4 +47,3 @@
     {% endfor %}
   </div>
 {% endblock %}
-{% block source %}Source: official FPL injury news{% endblock %}

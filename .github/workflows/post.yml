@@ -104,7 +104,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/posted.json
           git commit -m "state: record skipped posts from run ${{ github.run_id }}" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          echo "::error::could not save state/posted.json: the next run may repeat this post"; exit 1
 
       - name: Save build output
         if: steps.build.outputs.skip == 'false'
@@ -174,7 +175,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/posted.json
           git commit -m "state: record post from run ${{ github.run_id }}" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          echo "::error::could not save state/posted.json: the next run may repeat this post"; exit 1
 
   alert:
     # Telegram message when any part of a run fails
