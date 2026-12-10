@@ -106,9 +106,11 @@ def cmd_build(args) -> int:
             continue
         run = args.run_id or now.strftime("%Y%m%d%H%M%S")
         paths = render_pages(result.pages, SITE / run, kind)
+        story = render_story(paths[0], result.summary, builder, SITE / run, kind) if cfg.get("instagram", {}).get("stories") else None
         OUT.mkdir(parents=True, exist_ok=True)
         manifest = {"kind": kind, "key": key, "theme": builder.theme, "caption": result.caption, "summary": result.summary,
-                    "images": [p.relative_to(SITE).as_posix() for p in paths], "state_update": result.state_update}
+                    "images": [p.relative_to(SITE).as_posix() for p in paths],
+                    "story": story.relative_to(SITE).as_posix() if story else "", "state_update": result.state_update}
         (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
         (SITE / "index.html").write_text("<!doctype html><title>Fantasy Guru</title>", encoding="utf-8")
         print(f"built {key} [{builder.theme}]: {result.summary} ({len(paths)} image{'s' * (len(paths) > 1)})")
@@ -120,6 +122,15 @@ def cmd_build(args) -> int:
         st.save(state)
     output(skip=True, kind="", state_changed=changed)
     return 0
+
+
+def render_story(first: Path, title: str, builder, out_dir: Path, prefix: str) -> Path:
+    """A 1080x1920 Story showing the post's first image as a card (an image posted straight to a Story gets cropped)."""
+    import base64
+    from .render import html, render_pages
+    image = "data:image/jpeg;base64," + base64.b64encode(first.read_bytes()).decode()
+    page = html("story.html.j2", image=image, title=title, handle=builder.brand["handle"], theme=builder.theme)
+    return render_pages([page], out_dir, f"{prefix}-story", size=(1080, 1920))[0]
 
 
 def cmd_publish(args) -> int:
@@ -135,9 +146,9 @@ def cmd_publish(args) -> int:
         notify.send(f"❌ Fantasy Guru: posting {manifest['summary']} failed: {exc}")
         raise
     link = ig.permalink(media)
-    if (load_config().get("instagram") or {}).get("stories"):
+    if manifest.get("story"):
         try:  # the post is already out: a failed Story must not make the run fail and repeat the post
-            ig.post_story(urls[0])
+            ig.post_story(f"{base}/{manifest['story']}")
         except Exception as exc:
             log.warning("story failed: %s", exc)
             notify.send(f"⚠️ Fantasy Guru: the post is out but the Story failed: {exc}")
@@ -194,7 +205,8 @@ def cmd_samples(args) -> int:
         if not isinstance(result, Post):
             print(f"skip {kind}: {result.reason}")
             continue
-        render_pages(result.pages, out, f"{n:02d}_{kind}")
+        paths = render_pages(result.pages, out, f"{n:02d}_{kind}")
+        render_story(paths[0], result.summary, builder, out, f"{n:02d}_{kind}")
         captions.append(f"===== {kind} [{builder.theme}] =====\n{result.caption}\n")
         print(f"ok {kind} [{builder.theme}]: {result.summary}")
     (out / "captions.txt").write_text("\n".join(captions), encoding="utf-8")
