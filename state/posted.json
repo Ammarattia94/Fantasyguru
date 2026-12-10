@@ -2,10 +2,21 @@
  "done": {
   "fixtures:15": "2026-12-10T11:39:54Z",
   "injuries:2026-12-10": "2026-12-10T11:37:50Z",
+  "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
   "review:14": "2026-12-10T11:41:58Z"
  },
- "injuries_seen": "",
+ "injuries_seen": "2026-12-10T07:00:06.082425Z",
+ "posts": [
+  {
+   "at": "2026-12-10T11:55:14Z",
+   "kind": "injuries",
+   "media_id": "18396823453225855",
+   "permalink": "https://www.instagram.com/p/DgxGDRemmvn/",
+   "summary": "Injury news: 1 players",
+   "theme": "comic"
+  }
+ ],
  "prices": {
   "1": 62,
   "10": 52,
