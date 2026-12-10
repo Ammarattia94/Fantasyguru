@@ -27,11 +27,26 @@ def ask(label: str, optional: bool = False) -> str:
 
 
 def instagram_user(token: str) -> tuple[str, str]:
-    r = httpx.get("https://graph.instagram.com/me", params={"fields": "user_id,username", "access_token": token})
+    """The Instagram account a token posts to: (account ID, username). Works for both token types."""
+    if token.startswith("IG"):  # Instagram Login token
+        r = httpx.get("https://graph.instagram.com/me", params={"fields": "user_id,username", "access_token": token})
+        if r.status_code != 200:
+            sys.exit(f"Instagram rejected that token: {r.text[:200]}")
+        return str(r.json()["user_id"]), r.json().get("username", "")
+    # Facebook Login token (starts with EAA): the account hangs off a Facebook Page
+    fb = "https://graph.facebook.com/v21.0"
+    r = httpx.get(f"{fb}/me/accounts", params={"fields": "instagram_business_account{id,username}", "access_token": token})
     if r.status_code != 200:
-        sys.exit(f"Instagram rejected that token: {r.text[:200]}")
-    data = r.json()
-    return str(data["user_id"]), data.get("username", "")
+        sys.exit(f"Facebook rejected that token: {r.text[:200]}")
+    found = [p["instagram_business_account"] for p in r.json().get("data", []) if p.get("instagram_business_account")]
+    if len(found) == 1:
+        return str(found[0]["id"]), found[0].get("username", "")
+    print("    This token cannot list your Pages, so type the Instagram account ID (a long number starting with 1784).")
+    ig_id = input("  Instagram account ID: ").strip()
+    r = httpx.get(f"{fb}/{ig_id}", params={"fields": "username", "access_token": token})
+    if r.status_code != 200:
+        sys.exit(f"That ID does not work with this token: {r.text[:200]}")
+    return ig_id, r.json().get("username", "")
 
 
 def github_token() -> str:
@@ -56,7 +71,7 @@ def main() -> None:
     box = public.SealedBox(public.PublicKey(key.json()["key"].encode(), encoding.Base64Encoder()))
 
     print("\nPaste the token of the Fantasy Guru Instagram account and press Enter (nothing shows while you paste, that's normal).\n")
-    ig_token = ask("Instagram token (starts with IGAA)")
+    ig_token = ask("Instagram token (starts with IGAA or EAA)")
     ig_id, username = instagram_user(ig_token)
     print(f"    Instagram OK: @{username}")
 
