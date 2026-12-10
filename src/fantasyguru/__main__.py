@@ -182,7 +182,7 @@ def cmd_samples(args) -> int:
 
     cfg, fpl = load_config(), FPL.load()
     if args.theme:
-        cfg["theme"] = args.theme
+        cfg["theme"], cfg["looks"] = args.theme, {}
     now = datetime.now(timezone.utc)
     state = st.load()
     # previews need "yesterday": prices before this gameweek's changes, and a week of injury news

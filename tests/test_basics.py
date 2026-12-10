@@ -20,7 +20,7 @@ def test_theme_setting_is_one_look_or_a_list():
 
 def test_theme_pick_is_stable_per_post_and_uses_every_look():
     b = Builder.__new__(Builder)
-    b.themes = ["comic", "guru"]
+    b.cfg, b.themes = {}, ["comic", "guru"]
     keys = [f"buy_sell:2026-12-{d:02d}" for d in range(1, 29)]
     picks = [b.pick_theme(k) for k in keys]
     assert picks == [b.pick_theme(k) for k in keys]

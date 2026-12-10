@@ -96,6 +96,10 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
     quiet = sch.get("quiet_hours")
     if quiet and _in_window(local.time(), _hhmm(quiet[0]), _hhmm(quiet[1])):
         return [it for it in items if it[0] in URGENT]
+    limit = int(sch.get("max_posts_per_day", 0) or 0)
+    sent_today = sum(1 for p in state.get("posts") or [] if p.get("at") and parse_time(p["at"]).astimezone(tz).date() == local.date())
+    if limit and sent_today >= limit:
+        return [it for it in items if it[0] in URGENT]
     gap = float(sch.get("min_gap_minutes", 0) or 0)
     last = max((p.get("at", "") for p in state.get("posts") or []), default="")
     if gap and last and now - parse_time(last) < timedelta(minutes=gap):

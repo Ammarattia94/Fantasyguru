@@ -76,8 +76,13 @@ class Builder:
         return BASES[self.theme]
 
     def pick_theme(self, key: str) -> str:
-        """One look per post, picked at random from config "theme" (all pages of a post share it).
-        Seeded by the post key, so rebuilding the same post gives the same look."""
+        """The look of a post: the one config "looks" gives its kind, else one picked at random from config "theme"
+        (seeded by the post key, so rebuilding the same post gives the same look). All pages of a post share it."""
+        kind = key.split(":")[0]
+        for look, kinds in (self.cfg.get("looks") or {}).items():      # a fixed look per kind of post, when config says so
+            if kind in (kinds or []) and look in BASES:
+                self.theme = look
+                return look
         self.theme = self.themes[int(hashlib.sha256(key.encode()).hexdigest(), 16) % len(self.themes)]
         return self.theme
 
@@ -399,7 +404,7 @@ class Builder:
                   "fx": self.next_fx(r["team_id"]),
                   "boxes": [{"num": "+" + r["gap"], "label": "goals + assists he is owed"}, {"num": r["xgi"], "label": "expected goals + assists"},
                             {"num": str(r["ga"]), "label": "actual goals + assists"}],
-                  "why": "The chances are there. The returns have not caught up yet."} for i, r in enumerate(rows, 1)]
+                  "why": "The chances are there. Returns usually follow, but nothing is guaranteed."} for i, r in enumerate(rows, 1)]
         pages = [page] + self.slides(f"After GW{gw}", cards)
         cap = self.caption("💥 About to explode", "Creating far more than they've scored this season:", "",
                            *[f"{r['name']} ({r['team']}, £{r['price']}m): {r['xgi']} expected vs {r['ga']} actual goals + assists" for r in rows], "",

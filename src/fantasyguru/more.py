@@ -590,12 +590,13 @@ def history(b, key: str):
         row = prow(b, e, str(r["ga"]), "goals + assists", f"vs {r['opp']} ({r['venue']}) · in his last {r['n']} games against them", chips=False)
         rows.append(row)
         cards.append(card(b, row, f"vs {r['opp_name']}", [(str(r["n"]), "games against them"), (str(r["goals"]), "goals"), (str(r["assists"]), "assists")],
-                          f"His games for {r['club']} against {r['opp_name']}, all competitions.", games=r["games"]))
+                          f"His games for {r['club']} against {r['opp_name']}, all competitions. A few games, not a prediction.", games=r["games"]))
     return listing(b, "history", key, meta=gw_meta(b), sub="What they did the last times they met this opponent · swipe ➜", rows=rows, cards=cards, ranked=False,
                    title="Old <em>enemies</em>", summary=f"Old enemies: {found[0]['el']['web_name']} v {found[0]['opp']}",
                    caption=["⚔️ Old enemies: their record against this week's opponent", "",
                             *[f"{r['el']['web_name']} v {r['opp_name']}: {r['goals']} goals, {r['assists']} assists in {r['n']} games" for r in found], "",
-                            "Past meetings for his current club, all competitions (match data: ESPN).", "Does history repeat? 👇"])
+                            "Past meetings for his current club, all competitions (match data: ESPN).",
+                            "A handful of games is a talking point, not a prediction. Does history repeat? 👇"])
 
 
 KINDS = {f.__name__: f for f in (

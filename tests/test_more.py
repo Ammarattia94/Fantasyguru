@@ -82,3 +82,22 @@ def test_the_shared_designs_render_in_every_look(base):
     page = html("player.html.j2", brand=BRAND, base=base, meta="GW15", kicker="vs Chelsea", tone="", name="Haaland", line="MCI", photo="", crest="", rank="",
                 boxes=[{"num": "3", "label": "goals"}], fx=[], why="x", games=[{"when": "Apr 2026", "score": "CHE 0–3 MCI", "out": "2 goals", "played": True}])
     assert "CHE 0–3 MCI" in page and "/" not in page.split('class="meta">')[1].split("<")[0]
+
+
+def test_a_daily_limit_stops_everything_but_the_urgent_posts():
+    now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+    busy = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z", "posts": [{"at": f"2026-12-10T{h:02d}:00:00Z"} for h in (7, 8, 9)]}
+    assert due(now, busy, max_posts_per_day=3) == []
+    assert "price_changes" in due(now, busy, max_posts_per_day=4)
+
+
+def test_each_kind_of_post_has_its_own_look():
+    from fantasyguru.config import load_config
+    from fantasyguru.posts import Builder
+    cfg = load_config()
+    listed = [k for kinds in cfg["looks"].values() for k in kinds]
+    assert len(listed) == len(set(listed)) and set(cfg["looks"]) <= set(BASES)
+    b = Builder.__new__(Builder)
+    b.cfg, b.themes = cfg, ["comic"]
+    assert b.pick_theme("captain:15") == "guru" and b.pick_theme("stat_of_day:2026-12-10") == "tactics"
+    assert b.pick_theme("something_new:1") == "comic"
