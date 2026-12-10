@@ -1,4 +1,4 @@
-{# Quiz Reel, 1080x1920, comic look. Nothing moves by itself: window.seek(t) draws the scene for second t,
+{# Quiz Reel, 1080x1920, in the pop-art or the manga look (look = "popart" | "manga"). Nothing moves by itself: window.seek(t) draws the scene for second t,
    so every frame can be captured exactly. Keep the action between y=230 and y=1500 (Instagram covers the rest). #}
 <!DOCTYPE html>
 <html lang="en">
@@ -8,22 +8,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter+Tight:wght@600;700;800;900&display=block" rel="stylesheet">
 <style>
-  :root { --paper: #fff1cf; --ink: #111014; --yellow: #ffd400; --red: #e5202e; --blue: #1d6be0; --green: #12b45a; }
+  :root { --ink: #111014; --yellow: #ffd400; --red: #e5202e; --green: #12b45a;
+  {% if look == "manga" %}   {# white paper, black ink, screentone and speed lines; red and yellow are the only colours #}
+          --bg: #f6f5f1; --ray: rgba(17,16,20,.22); --rw: .7deg; --rp: 3.6deg; --dot: rgba(17,16,20,.30); --ds: 14px; --dr: 2.4px;
+          --logo: #111014; --logo-stroke: 0px; --logo-shadow: #e5202e; --kick-bg: #e5202e; --kick-fg: #fff; --badge: #ffd400;
+          --accent: #111014; --hot: #e5202e; --fill: #111014; --ask: #111014; --ask-stroke: 0px; --ask-shadow: #ffd400; --fact: #ffd400; --follow-bg: #111014;
+  {% else %}                 {# pop art: sky-blue paper, white rays, hot pink and purple ink, big dots #}
+          --bg: #c9ecff; --ray: rgba(255,255,255,.62); --rw: 4deg; --rp: 12deg; --dot: rgba(217,16,106,.55); --ds: 26px; --dr: 4px;
+          --logo: #d9106a; --logo-stroke: 2px; --logo-shadow: #111014; --kick-bg: #5a2bd6; --kick-fg: #fff; --badge: #ffd400;
+          --accent: #5a2bd6; --hot: #d9106a; --fill: #5a2bd6; --ask: #5a2bd6; --ask-stroke: 0px; --ask-shadow: #ffffff; --fact: #ffd400; --follow-bg: #d9106a;
+  {% endif %} }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; }
-  body { background: var(--blue); font-family: "Inter Tight", "Segoe UI", Arial, sans-serif; color: var(--ink); position: relative; }
-  .rays { position: absolute; inset: -400px; background: repeating-conic-gradient(from 0deg at 50% 44%, rgba(255,255,255,.10) 0deg 5deg, transparent 5deg 10deg); }
-  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(17,16,20,.28) 3px, transparent 3.6px); background-size: 22px 22px;
+  body { background: var(--bg); font-family: "Inter Tight", "Segoe UI", Arial, sans-serif; color: var(--ink); position: relative; }
+  .rays { position: absolute; inset: -400px; background: repeating-conic-gradient(from 0deg at 50% 44%, var(--ray) 0deg var(--rw), transparent var(--rw) var(--rp)); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(var(--dot) var(--dr), transparent calc(var(--dr) + .7px)); background-size: var(--ds) var(--ds);
           -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 38%, transparent 66%, #000 100%); mask-image: linear-gradient(200deg, #000 0%, transparent 38%, transparent 66%, #000 100%); }
   .abs { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
   .b { font-family: "Bangers", Impact, sans-serif; font-weight: 400; letter-spacing: 2px; }
   .ink { border: 7px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
 
   #top { top: 196px; align-items: center; gap: 26px; }
-  .logo { font-size: 58px; color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; filter: drop-shadow(4px 4px 0 var(--ink)); }
+  .logo { font-size: 58px; color: var(--logo); -webkit-text-stroke: var(--logo-stroke) var(--ink); paint-order: stroke fill; filter: drop-shadow(4px 4px 0 var(--logo-shadow)); }
   .stamp { font-size: 62px; background: var(--yellow); padding: 6px 30px 2px; transform: rotate(-4deg); }
   #kick { top: 306px; }
-  #kick span { background: var(--ink); color: var(--yellow); font-size: 40px; padding: 8px 30px 4px; border-radius: 12px; }
+  #kick span { background: var(--kick-bg); color: var(--kick-fg); border: 5px solid var(--ink); font-size: 40px; padding: 8px 30px 4px; border-radius: 12px; }
 
   #q { top: 392px; }
   .bubble { width: 960px; min-height: 236px; background: #fff; border-radius: 34px; padding: 26px 40px 22px; display: flex; align-items: center; gap: 30px; position: relative; }
@@ -34,7 +43,7 @@
 
   #opts { top: 700px; flex-direction: column; align-items: center; gap: 24px; }
   .opt { width: 960px; height: 164px; background: #fff; border-radius: 26px; display: flex; align-items: center; gap: 26px; padding: 0 30px 0 22px; position: relative; }
-  .let { width: 108px; height: 108px; flex: none; background: var(--yellow); border: 6px solid var(--ink); border-radius: 22px; display: grid; place-items: center; font-size: 86px; line-height: 1; padding-top: 6px; }
+  .let { width: 108px; height: 108px; flex: none; background: var(--badge); border: 6px solid var(--ink); border-radius: 22px; display: grid; place-items: center; font-size: 86px; line-height: 1; padding-top: 6px; }
   .pic { width: 128px; height: 128px; flex: none; border-radius: 20px; border: 6px solid var(--ink); background: #d9e6ff center top / cover no-repeat; }
   .who { flex: 1; min-width: 0; }
   .who .n { font-size: 74px; line-height: 1; white-space: nowrap; }
@@ -44,14 +53,14 @@
 
   #timer { top: 1262px; align-items: center; gap: 26px; }
   .bar { width: 780px; height: 48px; background: #fff; border-radius: 22px; overflow: hidden; border: 6px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-  .bar i { display: block; height: 100%; background: var(--yellow); }
+  .bar i { display: block; height: 100%; background: var(--fill); }
   #secs span { width: 150px; height: 150px; flex: none; background: var(--red); border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 108px; line-height: 1; padding-top: 8px; }
   #ask { top: 1426px; }
-  #ask span { color: #fff; font-size: 46px; -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; filter: drop-shadow(3px 3px 0 var(--ink)); }
+  #ask span { color: var(--ask); font-size: 46px; -webkit-text-stroke: var(--ask-stroke) var(--ink); paint-order: stroke fill; filter: drop-shadow(3px 3px 0 var(--ask-shadow)); }
   #cta { top: 1262px; }
-  #cta span { background: var(--yellow); font-size: 60px; padding: 14px 40px 8px; border-radius: 22px; transform: rotate(-2deg); max-width: 980px; text-align: center; }
+  #cta span { background: var(--fact); font-size: 60px; padding: 14px 40px 8px; border-radius: 22px; transform: rotate(-2deg); max-width: 980px; text-align: center; }
   #follow { top: 1412px; }
-  #follow span { background: var(--ink); color: #fff; font-size: 44px; padding: 12px 34px 6px; border-radius: 16px; }
+  #follow span { background: var(--follow-bg); border: 5px solid var(--ink); color: #fff; font-size: 44px; padding: 12px 34px 6px; border-radius: 16px; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 </style>
 </head>
@@ -109,9 +118,9 @@
     if (counting) {
       const n = Math.max(0, Math.ceil(left)), frac = (T.secs - left) % 1;
       $("num").textContent = n; $("num").style.transform = `scale(${1 + 0.16 * (1 - clamp(frac * 4))})`;
-      $("num").style.background = n <= 3 ? "var(--red)" : "var(--ink)";
+      $("num").style.background = n <= 3 ? "var(--hot)" : "var(--accent)";
       $("fill").style.width = clamp(left / T.secs) * 100 + "%";
-      $("fill").style.background = n <= 3 ? "var(--red)" : "var(--yellow)";
+      $("fill").style.background = n <= 3 ? "var(--hot)" : "var(--fill)";
     }
     $("flash").style.opacity = t >= T.reveal ? 0.85 * (1 - seg(t, T.reveal, 0.22)) : 0;
     pop($("cta"), t, T.reveal + 0.5, 0.4); pop($("follow"), t, T.reveal + 1.3, 0.35);

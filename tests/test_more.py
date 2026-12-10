@@ -126,5 +126,5 @@ def test_the_quiz_reel_scene_renders_with_its_timeline():
     tl = video.quiz_timeline()
     q = {"kicker": "Season 2024/25", "question": "Who scored the most goals in 2024/25?", "hero": "", "hero_name": "", "fact": "Isak: 23 goals",
          "options": [{"letter": l, "label": n, "sub": "x", "photo": "", "value": "9 goals", "correct": l == "B"} for l, n in zip("ABC", ("Rogers", "Isak", "Mbeumo"))]}
-    page = html("reel_quiz.html.j2", q=q, timeline=tl, handle="@x")
+    page = html("reel_quiz.html.j2", q=q, timeline=tl, handle="@x", look="manga")
     assert "window.seek" in page and page.count('class="opt ink"') == 3 and tl["reveal"] < tl["dur"] and tl["cover"] < tl["count"]

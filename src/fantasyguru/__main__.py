@@ -114,7 +114,7 @@ def cmd_build(args) -> int:
             paths = render_pages(result.pages, SITE / run, kind)
             story = render_story(paths[0], result.summary, builder, SITE / run, kind) if cfg.get("instagram", {}).get("stories") else None
         OUT.mkdir(parents=True, exist_ok=True)
-        manifest = {"kind": kind, "key": key, "theme": "reel" if video else builder.theme, "caption": result.caption, "summary": result.summary,
+        manifest = {"kind": kind, "key": key, "theme": f"{result.reel.get('look', '')} reel".strip() if video else builder.theme, "caption": result.caption, "summary": result.summary,
                     "images": [p.relative_to(SITE).as_posix() for p in paths], "video": video.relative_to(SITE).as_posix() if video else "",
                     "story": story.relative_to(SITE).as_posix() if story else "", "state_update": result.state_update}
         (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")

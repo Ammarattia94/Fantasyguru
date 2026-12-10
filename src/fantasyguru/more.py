@@ -271,10 +271,11 @@ def quiz(b, key: str):
     if not q:
         return Skip("quiz", key, "no good quiz question could be built today")
     tl = video.quiz_timeline()
-    page = html("reel_quiz.html.j2", q=q, timeline=tl, handle=b.brand["handle"])
+    look = day_pick(b, ["popart", "manga"])                  # the quiz has its own two looks, one day each
+    page = html("reel_quiz.html.j2", q=q, timeline=tl, handle=b.brand["handle"], look=look)
     cap = b.caption(f"🧠 FPL quiz: {q['question']}", "", *[f"{o['letter']}) {o['label']}" for o in q["options"]], "",
                     "Comment A, B or C before the buzzer, then watch for the answer. ⏱️", "Follow for a new quiz every day.")
-    return Post("quiz", key, [page], cap, f"Quiz Reel: {q['question']}", {"quiz_seen": (seen + [q["id"]])[-120:]}, reel={"timeline": tl})
+    return Post("quiz", key, [page], cap, f"Quiz Reel: {q['question']}", {"quiz_seen": (seen + [q["id"]])[-120:]}, reel={"timeline": tl, "look": look})
 
 
 # ---- clubs and fixtures -------------------------------------------------------------------------
