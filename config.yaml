@@ -1,7 +1,7 @@
 # Fantasy Guru settings. Times are Cairo time (display.timezone).
 brand:
   name: "Fantasy Guru"
-  handle: "@fantasyguru94"
+  handle: "@fantasy_guru94"
 
 display:
   timezone: "Africa/Cairo"

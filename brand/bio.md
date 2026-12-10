@@ -1,6 +1,6 @@
 # Fantasy Guru — Instagram profile text
 
-Handle: @fantasyguru94
+Handle: @fantasy_guru94
 
 ## Name field (max 30 characters; the words in it are searchable)
 
