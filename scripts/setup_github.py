@@ -2,13 +2,12 @@
 
 Run:  python scripts\\setup_github.py   (needs: pip install -r requirements-dev.txt)
 
-Your token is typed (pasted) into this window only. It is encrypted with the repo's
+Your token is pasted into this window only. It is encrypted with the repo's
 public key and sent straight to GitHub; nothing is written to disk.
 """
 from __future__ import annotations
 
 import base64
-import getpass
 import subprocess
 import sys
 
@@ -20,7 +19,7 @@ API = f"https://api.github.com/repos/{OWNER}/{REPO}"
 
 def ask(label: str, optional: bool = False) -> str:
     while True:
-        value = getpass.getpass(f"  {label}: ").strip()
+        value = input(f"  {label}: ").strip()  # visible on purpose: pasting into a hidden prompt fails in PowerShell
         if value or optional:
             return value
         print("    (empty, try again)")
@@ -70,7 +69,7 @@ def main() -> None:
     key.raise_for_status()
     box = public.SealedBox(public.PublicKey(key.json()["key"].encode(), encoding.Base64Encoder()))
 
-    print("\nPaste the token of the Fantasy Guru Instagram account and press Enter (nothing shows while you paste, that's normal).\n")
+    print("\nPaste the token of the Fantasy Guru Instagram account and press Enter (right-click pastes in PowerShell).\n")
     ig_token = ask("Instagram token (starts with IGAA or EAA)")
     ig_id, username = instagram_user(ig_token)
     print(f"    Instagram OK: @{username}")
