@@ -15,7 +15,7 @@
 {% block meta %}Deadline {{ deadline }}{% endblock %}
 {% block content %}
   <div class="title" style="font-size:104px">{{ (title_html or "GW" ~ gw ~ " <em>fixtures</em>")|safe }}</div>
-  <div class="sub">Cairo time · the number is how hard the match is for that team</div>
+  <div class="sub">The number shows how hard the match is for that team</div>
   <div class="list">
     {% for d in days %}<div class="day">{{ d.label }}</div>
       {% for f in d.games %}

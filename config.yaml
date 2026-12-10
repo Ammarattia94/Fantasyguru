@@ -7,6 +7,9 @@ display:
   timezone: "Africa/Cairo"
   label: "Cairo time"
 
+instagram:
+  stories: true         # also share every post (its first image) to the Story
+
 # Look of the posts: one of comic | guru | clean, or a list to pick from at random for each post.
 theme: [comic, guru]
 

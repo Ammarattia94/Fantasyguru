@@ -224,7 +224,7 @@ class Builder:
         deadline = self.local(nxt["deadline_time"]).strftime("%a %H:%M")
         page = self.page("fixtures", gw=nxt["id"], deadline=deadline, days=[{"label": d, "games": g} for d, g in days.items()])
         lines = [f"{d}: " + ", ".join(f"{g['h']}–{g['a']} {g['time']}" for g in games) for d, games in days.items()]
-        cap = self.caption(f"🏟️ GW{nxt['id']} fixtures ({self.cfg['display']['label']})", f"⏰ Deadline: {deadline}", "", *lines, "",
+        cap = self.caption(f"🏟️ GW{nxt['id']} fixtures", f"⏰ Deadline: {deadline}", "", *lines, "",
                            "Which fixture are you targeting? 👇")
         return Post("fixtures", key, [page], cap, f"GW{nxt['id']} fixtures")
 

@@ -135,6 +135,12 @@ def cmd_publish(args) -> int:
         notify.send(f"❌ Fantasy Guru: posting {manifest['summary']} failed: {exc}")
         raise
     link = ig.permalink(media)
+    if (load_config().get("instagram") or {}).get("stories"):
+        try:  # the post is already out: a failed Story must not make the run fail and repeat the post
+            ig.post_story(urls[0])
+        except Exception as exc:
+            log.warning("story failed: %s", exc)
+            notify.send(f"⚠️ Fantasy Guru: the post is out but the Story failed: {exc}")
     state = st.load()
     st.apply(state, {**manifest.get("state_update", {}), "done": {manifest["key"]: stamp()}})
     # a short history of real posts (skipped ones are only in "done"), for the dashboard
