@@ -57,6 +57,10 @@ jobs:
             busy=$(gh run list --workflow post.yml --limit 20 --json status \
                      --jq '[.[] | select(.status != "completed")] | length' || echo 1)
             if [ "$busy" != "0" ]; then sleep 60; continue; fi
+            # after repeated failures the page is on hold (state/retry.json): start nothing until the hold runs out
+            gate=$(mktemp)
+            GITHUB_OUTPUT=$gate python scripts/failure_alert.py gate > /dev/null || true
+            if grep -q '^hold=true' "$gate"; then sleep 180; continue; fi
             out=$(mktemp)
             GITHUB_OUTPUT=$out python -m fantasyguru check || true
             if grep -q '^run=true' "$out"; then

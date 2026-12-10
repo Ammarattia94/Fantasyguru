@@ -1,4 +1,6 @@
 name: Post to Instagram
+# a retry started by the alert job says so in the list of runs
+run-name: ${{ inputs.attempt > 1 && format('Post to Instagram (automatic retry, attempt {0})', inputs.attempt) || 'Post to Instagram' }}
 
 on:
   schedule:
@@ -10,12 +12,18 @@ on:
       kind:
         description: "What to post"
         type: choice
-        options: [auto, price_changes, price_watch, injuries, roundup, fixtures, buy_sell, captain, team_of_week, review, due_a_haul, suspension]
+        options: [auto, price_changes, price_watch, injuries, roundup, fixtures, buy_sell, captain, team_of_week, review, due_a_haul, suspension,
+                  press, stat_of_day, player_of_day, versus, hot, budget, differential, set_pieces, template_xi, bonus_magnets, fixture_runs,
+                  dgw_alert, history, gk_picks, def_picks, mid_picks, fwd_picks, clean_sheets, scout_xi, price_week, deadline, flops, club_points]
         default: auto
       dry_run:
         description: "Dry run: build the images but do not post (download them from the run's artifacts)"
         type: boolean
         default: true
+      attempt:
+        description: "Leave at 1. The automatic retry after a failed run fills this in."
+        type: string
+        default: "1"
 
 permissions:
   contents: write
@@ -45,10 +53,20 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-check.txt
 
-      - run: pip install -r requirements-check.txt
+      # After repeated failures the page waits (state/retry.json, written by the alert job). A run you start by hand is never held.
+      - name: On hold after failed posts?
+        id: gate
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]' }}
+        run: python scripts/failure_alert.py gate || echo "hold=false" >> "$GITHUB_OUTPUT"   # a broken gate never blocks posting
+
+      - name: Install the light packages (three tries)
+        if: steps.gate.outputs.hold != 'true'
+        run: pip install -r requirements-check.txt || { sleep 15; pip install -r requirements-check.txt; } || { sleep 45; pip install -r requirements-check.txt; }
 
       - name: Anything due?
         id: check
+        if: steps.gate.outputs.hold != 'true'
         env:
           PYTHONPATH: src
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -58,6 +76,14 @@ jobs:
           if [ "$KIND" = "auto" ]; then KIND=""; fi
           python -m fantasyguru check --kind "$KIND" ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
 
+      - name: A retry that found nothing left to post says so
+        if: inputs.attempt > 1 && steps.gate.outputs.hold != 'true' && steps.check.outputs.run != 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IN_ATTEMPT: ${{ inputs.attempt }}
+        run: python scripts/failure_alert.py nothing-left || true
+
   build:
     needs: check
     if: needs.check.outputs.run == 'true'
@@ -66,6 +92,8 @@ jobs:
     timeout-minutes: 20
     outputs:
       skip: ${{ steps.build.outputs.skip }}
+      post: ${{ steps.describe.outputs.post }}
+      post_id: ${{ steps.describe.outputs.post_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,7 +112,7 @@ jobs:
 
       - name: Install Python packages and Chromium
         run: |
-          pip install -r requirements.txt
+          pip install -r requirements.txt || { sleep 15; pip install -r requirements.txt; } || { sleep 45; pip install -r requirements.txt; }
           # the system packages sometimes fail to download: try twice, then go on with the browser alone
           python -m playwright install --with-deps chromium || { sleep 20; python -m playwright install --with-deps chromium; } || python -m playwright install chromium
 
@@ -97,7 +125,23 @@ jobs:
           KIND: ${{ inputs.kind }}
         run: |
           if [ "$KIND" = "auto" ]; then KIND=""; fi
-          python -m fantasyguru build --kind "$KIND" --run-id "${{ github.run_id }}"
+          # building posts nothing and only saves its notes at the very end, so one more try after a short wait is safe
+          python -m fantasyguru build --kind "$KIND" --run-id "${{ github.run_id }}" || {
+            echo "::warning::the build failed: trying once more in 30 seconds"; sleep 30
+            python -m fantasyguru build --kind "$KIND" --run-id "${{ github.run_id }}"; }
+
+      - name: Name the post (for the Telegram messages)
+        id: describe
+        if: steps.build.outputs.skip == 'false'
+        run: python scripts/failure_alert.py describe out/manifest.json || true
+
+      - name: A retry that found nothing left to post says so
+        if: inputs.attempt > 1 && steps.build.outputs.skip == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IN_ATTEMPT: ${{ inputs.attempt }}
+        run: python scripts/failure_alert.py nothing-left || true
 
       - name: Remember posts that had nothing to show
         if: steps.build.outputs.state_changed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
@@ -131,18 +175,28 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
+      page_url: ${{ steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # Putting the same files online a second time changes nothing, so one more try is safe
+      - name: Wait before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   publish:
     needs: [build, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      verdict: ${{ steps.publish.outputs.verdict }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -154,39 +208,83 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-check.txt
 
-      - run: pip install -r requirements-check.txt
+      - name: Install the light packages (three tries)
+        run: pip install -r requirements-check.txt || { sleep 15; pip install -r requirements-check.txt; } || { sleep 45; pip install -r requirements-check.txt; }
 
       - uses: actions/download-artifact@v4
         with:
           name: post
 
+      # This step is never repeated inside a run. scripts/publish_guard.py runs the bot's publish command and
+      # watches its calls to Instagram: if the run fails after Instagram was asked to publish, the post is written
+      # to state/posted.json at once, so no retry and no scheduled run can send it a second time.
       - name: Publish to Instagram
+        id: publish
         env:
           PYTHONPATH: src
+          PYTHONUNBUFFERED: "1"
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_API_VERSION: ${{ vars.IG_API_VERSION }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m fantasyguru publish --manifest out/manifest.json --base-url "${{ needs.deploy.outputs.page_url }}"
+        run: python scripts/publish_guard.py --manifest out/manifest.json --base-url "${{ needs.deploy.outputs.page_url }}"
+
+      - name: Posted after earlier failures? Say so and forget them
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/failure_alert.py posted || true
 
       - name: Save posted memory
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           git config user.name "fantasyguru-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/posted.json
+          git add -A state/
           git commit -m "state: record post from run ${{ github.run_id }}" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          for i in 1 2 3 4 5; do
+            git pull --rebase && git push && exit 0
+            git rebase --abort 2> /dev/null || true
+            sleep $((i * 10))
+          done
+          echo "::warning::git push failed five times: saving state/posted.json through the GitHub API instead"
+          python scripts/failure_alert.py force-save state/posted.json && exit 0
           echo "::error::could not save state/posted.json: the next run may repeat this post"; exit 1
 
   alert:
-    # Telegram message when any part of a run fails
+    # When any part of a run fails: a Telegram message that says which post, which step and why, and what
+    # happens next. Then scripts/failure_alert.py starts the workflow again (up to 4 attempts, waiting 2, 5 and
+    # 10 minutes) or puts the page on hold for an hour. It waits inside this job on purpose: the concurrency
+    # group above keeps every other run queued meanwhile, so a retry and the schedule never run side by side.
     needs: [check, build, deploy, publish]
     if: failure()
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write    # read the failed job's log, start the workflow again
+      contents: write   # save the failure count in state/retry.json
     steps:
-      - name: Tell Telegram
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Explain the failure on Telegram, then retry or hold
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NEEDS: ${{ toJSON(needs) }}
+          IN_KIND: ${{ inputs.kind }}
+          IN_DRY_RUN: ${{ inputs.dry_run }}
+          IN_ATTEMPT: ${{ inputs.attempt }}
+        run: python3 scripts/failure_alert.py alert
+
+      - name: If that script itself broke, still send a plain message
+        if: failure()
         env:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -195,4 +293,4 @@ jobs:
           if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then exit 0; fi
           curl -s -X POST "https://api.telegram.org/bot$TOKEN/sendMessage" \
             --data-urlencode "chat_id=$CHAT" \
-            --data-urlencode "text=❌ Fantasy Guru post failed. Details: $RUN_URL" > /dev/null
+            --data-urlencode "text=❌ Fantasy Guru post failed, and the bot could not work out why or retry. Details: $RUN_URL" > /dev/null
