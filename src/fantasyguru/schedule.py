@@ -10,9 +10,9 @@ from zoneinfo import ZoneInfo
 
 from .data import FPL, parse_time
 
-ORDER = ["roundup", "deadline", "captain", "injuries", "press", "price_changes", "fixtures", "dgw_alert", "history", "suspension",
+ORDER = ["roundup", "deadline", "captain", "quiz", "injuries", "press", "price_changes", "fixtures", "dgw_alert", "history", "suspension",
          "gk_picks", "def_picks", "mid_picks", "fwd_picks", "clean_sheets", "scout_xi", "price_week",
-         "review", "team_of_week", "flops", "club_points", "buy_sell", "quiz", "due_a_haul",
+         "review", "team_of_week", "flops", "club_points", "buy_sell", "due_a_haul",
          "stat_of_day", "player_of_day", "versus", "hot", "budget", "differential", "set_pieces", "template_xi", "bonus_magnets", "fixture_runs",
          "price_watch"]
 URGENT = {"roundup", "deadline", "captain"}     # these ignore the gap between posts and the quiet hours
