@@ -4,7 +4,7 @@
    "at": "2026-12-10T17:17:24Z",
    "comments": 0,
    "kind": "due_a_haul",
-   "likes": 3,
+   "likes": 5,
    "summary": "Due a haul",
    "theme": "guru"
   },
@@ -12,15 +12,23 @@
    "at": "2026-12-10T11:57:28Z",
    "comments": 0,
    "kind": "fixtures",
-   "likes": 4,
+   "likes": 6,
    "summary": "GW15 fixtures",
    "theme": "comic"
+  },
+  "17973858861217942": {
+   "at": "2026-12-10T21:52:20Z",
+   "comments": 0,
+   "kind": "set_pieces",
+   "likes": 2,
+   "summary": "Penalty takers: 6 players",
+   "theme": "guru"
   },
   "17999934954065338": {
    "at": "2026-12-10T19:58:05Z",
    "comments": 0,
    "kind": "gk_picks",
-   "likes": 0,
+   "likes": 2,
    "summary": "Best goalkeepers: Tzolakis",
    "theme": "guru"
   },
@@ -28,7 +36,7 @@
    "at": "2026-12-10T12:04:55Z",
    "comments": 0,
    "kind": "team_of_week",
-   "likes": 4,
+   "likes": 5,
    "summary": "Team of GW14",
    "theme": "comic"
   },
@@ -36,15 +44,23 @@
    "at": "2026-12-10T20:03:37Z",
    "comments": 0,
    "kind": "quiz",
-   "likes": 5,
+   "likes": 8,
    "summary": "Quiz Reel: Who scored the most goals in 2025/26?",
    "theme": "popart reel"
+  },
+  "18139739161657762": {
+   "at": "2026-12-10T20:57:46Z",
+   "comments": 0,
+   "kind": "versus",
+   "likes": 0,
+   "summary": "Rogers v Tavernier",
+   "theme": "tactics"
   },
   "18140036947636871": {
    "at": "2026-12-10T16:04:31Z",
    "comments": 0,
    "kind": "buy_sell",
-   "likes": 3,
+   "likes": 5,
    "summary": "Buy / sell",
    "theme": "comic"
   },
@@ -52,7 +68,7 @@
    "at": "2026-12-10T11:55:14Z",
    "comments": 0,
    "kind": "injuries",
-   "likes": 3,
+   "likes": 5,
    "summary": "Injury news: 1 players",
    "theme": "comic"
   },
@@ -60,10 +76,10 @@
    "at": "2026-12-10T19:03:25Z",
    "comments": 0,
    "kind": "history",
-   "likes": 5,
+   "likes": 7,
    "summary": "Old enemies: Calvert-Lewin v LIV",
    "theme": "fireball"
   }
  },
- "updated": "2026-12-10T20:17:06Z"
+ "updated": "2026-12-10T22:26:12Z"
 }
