@@ -40,15 +40,14 @@ schedule:
   # ---- spacing: at least this long between two posts, and nothing at night (match round-ups, the captain
   #      post and the deadline reminder are exempt), and a limit per day ----
   min_gap_minutes: 50
-  max_posts_per_day: 12
-  max_posts_match_day: 18     # on a day with Premier League matches (round-ups, deadline and captain never count against a limit)
+  max_posts_per_day: 0        # 0 = no daily limit
   quiet_hours: ["00:30", "09:00"]
 
   daily:                        # every day at this time
     stat_of_day: "11:00"        # one league-leading number, one player
     player_of_day: "15:00"      # a player in form, big photo
     press: "16:30"              # official team news club by club (only when there is fresh news)
-    # quiz: "14:00"             # Reel: a quiz question about an old FPL season, with a countdown and the answer
+    quiz: "14:00"               # Reel: a quiz question about an old FPL season, with a countdown and the answer
     versus: "20:00"             # two similar players side by side: who do you pick?
   weekly:                       # once a week
     hot: "Mon 12:00"            # best form
