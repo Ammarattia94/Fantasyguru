@@ -21,9 +21,11 @@ class FakeFPL:
         self.next_event = {"id": 15, "deadline_time": deadline}
 
 
-def due(now, state=None, **extra):
+def due(now, state=None, fixtures=(), **extra):
     cfg = {"display": {"timezone": "Africa/Cairo"}, "schedule": {**SCH, **extra}}
-    return [k for k, _, _ in schedule.due(cfg, state or {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z"}, FakeFPL(), now)]
+    fpl = FakeFPL()
+    fpl.fixtures = list(fixtures)
+    return [k for k, _, _ in schedule.due(cfg, state or {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z"}, fpl, now)]
 
 
 def test_every_new_post_type_has_a_headline_and_a_template():
@@ -89,6 +91,14 @@ def test_a_daily_limit_stops_everything_but_the_urgent_posts():
     busy = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z", "posts": [{"at": f"2026-12-10T{h:02d}:00:00Z"} for h in (7, 8, 9)]}
     assert due(now, busy, max_posts_per_day=3) == []
     assert "price_changes" in due(now, busy, max_posts_per_day=4)
+
+
+def test_match_days_get_a_higher_limit():
+    now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+    busy = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z", "posts": [{"at": f"2026-12-10T{h:02d}:00:00Z"} for h in (7, 8, 9)]}
+    game = [{"kickoff_time": "2026-12-10T20:00:00Z", "finished": False, "finished_provisional": False}]
+    assert due(now, busy, max_posts_per_day=3, max_posts_match_day=6) == []
+    assert "price_changes" in due(now, busy, fixtures=game, max_posts_per_day=3, max_posts_match_day=6)
 
 
 def test_each_kind_of_post_has_its_own_look():

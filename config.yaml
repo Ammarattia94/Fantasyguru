@@ -41,6 +41,7 @@ schedule:
   #      post and the deadline reminder are exempt), and a limit per day ----
   min_gap_minutes: 50
   max_posts_per_day: 12
+  max_posts_match_day: 18     # on a day with Premier League matches (round-ups, deadline and captain never count against a limit)
   quiet_hours: ["00:30", "09:00"]
 
   daily:                        # every day at this time
