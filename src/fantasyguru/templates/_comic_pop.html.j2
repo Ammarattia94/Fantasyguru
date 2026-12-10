@@ -1,0 +1,14 @@
+{% extends "_comic.html.j2" %}
+{# Pop-art comic: sky-blue paper, hot pink and purple ink, big dots and white rays. Same layouts and rules as the comic look. #}
+{% block theme_style %}{{ super() }}
+  :root { --paper: #c9ecff; --down: #d9106a; --doubt: #5a2bd6; --good: #5a2bd6; --mute: #2c3350; }
+  .burst { background: repeating-conic-gradient(from 0deg at 80% 40%, rgba(255,255,255,.6) 0deg 3deg, transparent 3deg 12deg) !important; }
+  .glow { background: radial-gradient(700px 600px at 80% 40%, rgba(255,255,255,.75), transparent 65%) !important; }
+  .dots { opacity: .5 !important; background-image: radial-gradient(#d9106a 4px, transparent 4.8px) !important; background-size: 26px 26px !important; }
+  .hero::after { background: radial-gradient(#d9106a 2.6px, transparent 3.2px) 0 0 / 16px 16px !important; }
+  .ph { background: #ffd400 radial-gradient(#d9106a 2px, transparent 2.6px) 0 0 / 11px 11px !important; }
+  .title em { background: linear-gradient(180deg, #ffffff 0%, #c9b6ff 45%, #5a2bd6 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .title em.down { background: linear-gradient(180deg, #ffd3e6, #d9106a) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .fdr3 { background: #ffffff !important; }
+  .fdr5 { background: #6d0036 !important; }
+{% endblock %}

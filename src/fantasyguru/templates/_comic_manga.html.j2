@@ -1,0 +1,20 @@
+{% extends "_comic.html.j2" %}
+{# Manga page: white paper, black ink, screentone dots and speed lines, with red and yellow as the only colours. Same layouts as the comic look. #}
+{% block theme_style %}{{ super() }}
+  :root { --paper: #f6f5f1; --doubt: #111014; --good: #111014; --mute: #33312e; }
+  .burst { background: repeating-conic-gradient(from 0deg at 80% 40%, rgba(17,16,20,.20) 0deg .6deg, transparent .6deg 3.4deg) !important; }
+  .glow { background: radial-gradient(640px 560px at 80% 40%, #f6f5f1 28%, transparent 72%) !important; }
+  .dots { opacity: .3 !important; background-image: radial-gradient(#111014 2.4px, transparent 3px) !important; background-size: 14px 14px !important; }
+  .logo { color: var(--edge) !important; -webkit-text-stroke: 0 !important; filter: drop-shadow(3px 3px 0 var(--down)) !important; }
+  .title { background: linear-gradient(#ffffff, #ffffff) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .title em { background: linear-gradient(180deg, #fff59a, #ffd400) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .title em.down { background: linear-gradient(180deg, #ff8a93, #e5202e) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .hero::before { background: #111014 !important; }
+  .hero::after { background: radial-gradient(#ffffff 2.6px, transparent 3.2px) 0 0 / 16px 16px !important; opacity: .3 !important; }
+  .hero .p { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(14px 10px 0 var(--down)) !important; }
+  .row, .g, .box, .f, .fl, .chipbox { border-left-color: var(--edge) !important; }
+  .row.down, .col.down .row { border-left-color: var(--down) !important; }
+  .ph { background: #ffffff radial-gradient(#111014 1.6px, transparent 2.2px) 0 0 / 9px 9px !important; }
+  .hero .band .k { background: var(--edge) !important; }
+  .meta { background: #fff !important; }
+{% endblock %}

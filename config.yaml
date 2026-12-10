@@ -10,8 +10,10 @@ display:
 instagram:
   stories: true         # also share every post (its first image) to the Story
 
-# Look of the posts: one of comic | guru | clean, or a list to pick from at random for each post.
-theme: [comic, guru]
+# Look of the posts: one name, or a list to pick from at random for each post.
+#   comic (cream comic book) · popart (sky blue + pink) · manga (black and white + red)
+#   guru (purple + gold) · fireball (black + red fire) · stadium (green night match) · tactics (ice blue) · clean (plain)
+theme: [comic, guru, popart, manga, fireball, stadium, tactics]
 
 # When each post goes out. A run every 10 minutes posts at most one thing: the first one due.
 schedule:

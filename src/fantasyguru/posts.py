@@ -13,7 +13,12 @@ from zoneinfo import ZoneInfo
 from .data import FPL, POS, Images, parse_time
 from .render import html
 
-BASES = {"comic": "_comic.html.j2", "guru": "_guru.html.j2", "clean": "_base.html.j2"}
+BASES = {
+    "comic": "_comic.html.j2", "guru": "_guru.html.j2", "clean": "_base.html.j2",
+    # close relatives of the two main looks
+    "popart": "_comic_pop.html.j2", "manga": "_comic_manga.html.j2",
+    "fireball": "_guru_fireball.html.j2", "stadium": "_guru_stadium.html.j2", "tactics": "_guru_tactics.html.j2",
+}
 
 # headlines for the comic and guru looks (<em> = the second-colour word, class "down" = red)
 TITLES = {

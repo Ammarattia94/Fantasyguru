@@ -21,6 +21,30 @@
   .streak { position: absolute; height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffe9a8); }
   .bolt { display: none; }
   .title { position: relative; z-index: 2; }
+
+  /* ---- this look's own colours ---- */
+  :root { --paper: #160303; --card: #2a0909; --mute: #f2b9a2; --up: #ffb21a; --doubt: #ffe9a8; }
+  .burst { background: repeating-conic-gradient(from 0deg at 72% 38%, rgba(255,70,20,.20) 0deg 2.2deg, transparent 2.2deg 7deg) !important; opacity: 1 !important; }
+  .glow { background: radial-gradient(620px 520px at 78% 18%, rgba(255,90,0,.55), transparent 70%), radial-gradient(700px 700px at 0% 100%, rgba(190,0,0,.45), transparent 70%) !important; }
+  .dots { background-image: radial-gradient(rgba(255,160,90,.55) 2px, transparent 2.5px) !important; }
+  .logo .mark { background: radial-gradient(circle at 35% 30%, #fff 0 8%, #ffe27a 18%, #ff5a00 52%, #8a0d00 100%) !important; box-shadow: 0 0 18px #ff9d00, 0 0 46px rgba(255,70,0,.6), inset -6px -8px 12px rgba(0,0,0,.45) !important; }
+  .title { background: linear-gradient(180deg, #fffbe0 0%, #ffd23a 38%, #ff6a00 74%, #c41e00 100%) !important; -webkit-background-clip: text !important; background-clip: text !important;
+            filter: drop-shadow(7px 7px 0 var(--edge)) drop-shadow(0 0 26px rgba(255,70,0,.6)) !important; }
+  .title em { background: linear-gradient(180deg, #ffffff 0%, #fff3b0 45%, #ffd23a 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .title em.down { background: linear-gradient(180deg, #fff0f0 0%, #ff8a8a 35%, #ff2d45 72%, #a3001a 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .row, .g, .box, .f, .fl, .chipbox { background: linear-gradient(180deg, #431010, var(--card)) !important; }
+  .box.dark { background: radial-gradient(circle at 70% 30%, #ff8a00, #a81a00 72%) !important; }
+  .fdr3 { background: #5c2620 !important; }
+  .ph { background: radial-gradient(circle at 50% 60%, #ffd23a 0%, #ff5a00 40%, #4a0a0a 78%) !important; }
+  .ph img.p, .pl .ph img.p { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #ff9d00) !important; }
+  .hero .p { filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 22px #ff9d00) drop-shadow(0 0 60px #ff3b00) drop-shadow(-12px 8px 0 var(--edge)) !important; }
+  .hero::before { background: radial-gradient(circle, rgba(255,150,40,.6), rgba(255,50,0,.28) 45%, transparent 70%) !important; opacity: 1 !important; }
+  .pitch { background: radial-gradient(circle at 50% 45%, #6a1812, #1f0505 78%) !important; }
+  .pitch svg.lines { stroke: rgba(255,190,90,.5) !important; }
+  .bar { background: #4a1512 !important; }
+  .bar.r i, .bar.up i, .up .bar i { background: linear-gradient(90deg, #ff3b00, #ff9d00) !important; box-shadow: 0 0 14px #ff9d00 !important; }
+  .pl.star .pts { box-shadow: 0 0 18px #fff, 0 0 40px #ff9d00 !important; }
+  .shot { top: 78px !important; }
 {% endblock %}
 {% block mark %}<span class="fb">{{ ball(56) }}</span>{% endblock %}
 {% block deco %}
