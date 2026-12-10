@@ -128,3 +128,16 @@ def test_the_quiz_reel_scene_renders_with_its_timeline():
          "options": [{"letter": l, "label": n, "sub": "x", "photo": "", "value": "9 goals", "correct": l == "B"} for l, n in zip("ABC", ("Rogers", "Isak", "Mbeumo"))]}
     page = html("reel_quiz.html.j2", q=q, timeline=tl, handle="@x", look="manga")
     assert "window.seek" in page and page.count('class="opt ink"') == 3 and tl["reveal"] < tl["dur"] and tl["cover"] < tl["count"]
+
+
+def test_post_stats_come_from_instagram_and_insights_are_optional():
+    import httpx
+    from fantasyguru.instagram import Instagram
+
+    def handler(request):
+        if request.url.path.endswith("/insights"):
+            return httpx.Response(400, json={"error": {"message": "no permission"}})
+        return httpx.Response(200, json={"like_count": 12, "comments_count": 3, "id": "9"})
+
+    ig = Instagram("1", "EAAtoken", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert ig.media_stats("9") == {"likes": 12, "comments": 3}

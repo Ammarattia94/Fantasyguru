@@ -179,6 +179,41 @@ def cmd_publish(args) -> int:
     return 0
 
 
+def cmd_stats(args) -> int:
+    """Likes and comments of the last two weeks' posts -> state/stats.json (read by the dashboard)."""
+    from .config import STATE_PATH
+    from .instagram import Instagram
+
+    if not has_instagram():
+        print("::notice::Instagram secrets are not set yet.")
+        return 0
+    ig = Instagram(os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"], os.environ.get("IG_API_VERSION", ""))
+    path = STATE_PATH.with_name("stats.json")
+    try:
+        old = json.loads(path.read_text(encoding="utf-8")).get("posts", {})
+    except (FileNotFoundError, ValueError):
+        old = {}
+    now = datetime.now(timezone.utc)
+    posts, failed = {}, 0
+    for p in st.load().get("posts") or []:
+        mid = str(p.get("media_id") or "")
+        if not mid or now - datetime.fromisoformat(p["at"].replace("Z", "+00:00")) > timedelta(days=14):
+            continue
+        row = {"kind": p["kind"], "at": p["at"], "theme": p.get("theme", ""), "summary": p.get("summary", "")}
+        try:
+            row.update(ig.media_stats(mid))
+        except Exception as exc:                    # a deleted post, or Instagram is busy: keep the last numbers we had
+            failed += 1
+            log.warning("stats for %s (%s) failed: %s", p["kind"], mid, exc)
+            if mid not in old:
+                continue
+            row = {**old[mid], "gone": True}
+        posts[mid] = row
+    path.write_text(json.dumps({"updated": stamp(now), "posts": posts}, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"stats for {len(posts)} posts ({failed} could not be read)")
+    return 0
+
+
 def cmd_check_token(args) -> int:
     from .instagram import Instagram
 
@@ -248,13 +283,14 @@ def main(argv: list[str] | None = None) -> int:
     pub.add_argument("--manifest", default=str(OUT / "manifest.json"))
     pub.add_argument("--base-url", required=True)
     sub.add_parser("check-token")
+    sub.add_parser("stats")
     s = sub.add_parser("samples")
     s.add_argument("dir")
     s.add_argument("--only", nargs="*")
     s.add_argument("--theme", default="", help="force one look (comic, guru, clean) instead of config.yaml")
     args = p.parse_args(argv)
     return {"check": cmd_check, "build": cmd_build, "publish": cmd_publish,
-            "check-token": cmd_check_token, "samples": cmd_samples}[args.cmd](args)
+            "check-token": cmd_check_token, "stats": cmd_stats, "samples": cmd_samples}[args.cmd](args)
 
 
 if __name__ == "__main__":

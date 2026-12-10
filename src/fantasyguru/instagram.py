@@ -124,6 +124,19 @@ class Instagram:
         except InstagramError:
             return ""
 
+    def media_stats(self, media_id: str) -> dict:
+        """Likes and comments of one post; reach and saves too when the token is allowed to read insights."""
+        got = self._call("GET", media_id, fields="like_count,comments_count")
+        out = {"likes": int(got.get("like_count") or 0), "comments": int(got.get("comments_count") or 0)}
+        try:
+            for row in self._call("GET", f"{media_id}/insights", metric="reach,saved").get("data", []):
+                value = (row.get("values") or [{}])[0].get("value")
+                if value is not None:
+                    out[row["name"]] = int(value)
+        except InstagramError:
+            pass                        # no insights permission (or too new a post): likes and comments are enough
+        return out
+
     def check(self) -> dict:
         """Confirms the token works for this account. Raises InstagramError if not."""
         return self._call("GET", self.user, fields="id,username")
