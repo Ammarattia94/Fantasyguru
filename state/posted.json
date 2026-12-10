@@ -11,10 +11,11 @@
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
   "press:2026-12-10": "2026-12-10T19:01:47Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
+  "quiz:2026-12-10": "2026-12-10T20:03:37Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
   "team_of_week:14": "2026-12-10T12:04:55Z",
-  "quiz:2026-12-10": "2026-12-10T20:03:37Z"
+  "versus:2026-12-10": "2026-12-10T20:57:46Z"
  },
  "injuries_seen": "2026-12-10T07:00:06.082425Z",
  "posts": [
@@ -105,6 +106,14 @@
    "permalink": "https://www.instagram.com/reel/Dgx96AxIY_I/",
    "summary": "Quiz Reel: Who scored the most goals in 2025/26?",
    "theme": "popart reel"
+  },
+  {
+   "at": "2026-12-10T20:57:46Z",
+   "kind": "versus",
+   "media_id": "18139739161657762",
+   "permalink": "https://www.instagram.com/p/DgyEILnGB4P/",
+   "summary": "Rogers v Tavernier",
+   "theme": "tactics"
   }
  ],
  "prices": {
