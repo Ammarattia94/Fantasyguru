@@ -162,7 +162,14 @@ def cmd_publish(args) -> int:
             log.warning("story failed: %s", exc)
             notify.send(f"⚠️ Fantasy Guru: the post is out but the Story failed: {exc}")
     state = st.load()
-    st.apply(state, {**manifest.get("state_update", {}), "done": {manifest["key"]: stamp()}})
+    done = {manifest["key"]: stamp()}
+    if ":manual:" in manifest["key"]:     # started by hand: it still counts as today's post of that kind, so the schedule does not repeat it
+        from zoneinfo import ZoneInfo
+        cfg = load_config()
+        sch = cfg["schedule"]
+        if manifest["kind"] in {"price_changes", "buy_sell", "price_watch", "injuries", *(sch.get("daily") or {}), *(sch.get("weekly") or {})}:
+            done[f"{manifest['kind']}:{datetime.now(ZoneInfo(cfg['display']['timezone'])).date().isoformat()}"] = stamp()
+    st.apply(state, {**manifest.get("state_update", {}), "done": done})
     # a short history of real posts (skipped ones are only in "done"), for the dashboard
     state["posts"] = (state.get("posts") or [])[-199:] + [{"kind": manifest["kind"], "summary": manifest["summary"], "theme": manifest.get("theme", ""),
                                                            "media_id": media, "permalink": link or "", "at": stamp()}]

@@ -43,32 +43,33 @@ schedule:
   max_posts_per_day: 0        # 0 = no daily limit
   quiet_hours: ["00:30", "09:00"]
 
+  # Lines starting with # are switched off (10 Dec 2026: they repeated other posts or were weak). Remove the # to bring one back.
   daily:                        # every day at this time
-    stat_of_day: "11:00"        # one league-leading number, one player
-    player_of_day: "15:00"      # a player in form, big photo
+    # stat_of_day: "11:00"        # one league-leading number, one player
+    # player_of_day: "15:00"      # a player in form, big photo
     press: "16:30"              # official team news club by club (only when there is fresh news)
     quiz: "14:00"               # Reel: a quiz question about an old FPL season, with a countdown and the answer
     versus: "20:00"             # two similar players side by side: who do you pick?
   weekly:                       # once a week
-    hot: "Mon 12:00"            # best form
+    # hot: "Mon 12:00"            # best form
     budget: "Tue 12:00"         # £5.5m or less
     differential: "Wed 12:00"   # under 5% owned
     set_pieces: "Thu 12:00"     # penalty takers
-    template_xi: "Fri 12:00"    # the most-owned XI
-    bonus_magnets: "Sat 10:00"  # most bonus points
+    # template_xi: "Fri 12:00"    # the most-owned XI
+    # bonus_magnets: "Sat 10:00"  # most bonus points
     fixture_runs: "Sun 12:00"   # kindest and hardest next five matches
   before_deadline:              # hours before the gameweek deadline
     dgw_alert: 96               # only when a double or blank gameweek is coming
     history: 60                 # "old enemies": record against this week's opponent
-    gk_picks: 54
-    def_picks: 50
-    mid_picks: 46
-    fwd_picks: 42
+    # gk_picks: 54
+    # def_picks: 50
+    # mid_picks: 46
+    # fwd_picks: 42
     clean_sheets: 36
-    scout_xi: 28                # best XI by expected points
+    # scout_xi: 28                # best XI by expected points
     deadline: 3                 # final reminder
   after_gameweek:               # once the gameweek is finished and checked
-    club_points: "16:00"
+    # club_points: "16:00"
   # also built in, switched off because they repeat other posts: price_week (before_deadline), flops (after_gameweek)
 
 fpl:
