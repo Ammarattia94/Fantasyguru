@@ -105,15 +105,21 @@ def cmd_build(args) -> int:
             changed = True
             continue
         run = args.run_id or now.strftime("%Y%m%d%H%M%S")
-        paths = render_pages(result.pages, SITE / run, kind)
-        story = render_story(paths[0], result.summary, builder, SITE / run, kind) if cfg.get("instagram", {}).get("stories") else None
+        video = None
+        if result.reel:                      # a Reel: one mp4 and its cover, no Story
+            from .video import render_reel
+            video, cover = render_reel(result.pages[0], result.reel["timeline"], SITE / run / f"{kind}.mp4")
+            paths, story = [cover], None
+        else:
+            paths = render_pages(result.pages, SITE / run, kind)
+            story = render_story(paths[0], result.summary, builder, SITE / run, kind) if cfg.get("instagram", {}).get("stories") else None
         OUT.mkdir(parents=True, exist_ok=True)
-        manifest = {"kind": kind, "key": key, "theme": builder.theme, "caption": result.caption, "summary": result.summary,
-                    "images": [p.relative_to(SITE).as_posix() for p in paths],
+        manifest = {"kind": kind, "key": key, "theme": "reel" if video else builder.theme, "caption": result.caption, "summary": result.summary,
+                    "images": [p.relative_to(SITE).as_posix() for p in paths], "video": video.relative_to(SITE).as_posix() if video else "",
                     "story": story.relative_to(SITE).as_posix() if story else "", "state_update": result.state_update}
         (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
         (SITE / "index.html").write_text("<!doctype html><title>Fantasy Guru</title>", encoding="utf-8")
-        print(f"built {key} [{builder.theme}]: {result.summary} ({len(paths)} image{'s' * (len(paths) > 1)})")
+        print(f"built {key} [{manifest['theme']}]: {result.summary} ({'a reel' if video else str(len(paths)) + ' image' + 's' * (len(paths) > 1)})")
         if changed:
             st.save(state)
         output(skip=False, kind=kind, state_changed=changed)
@@ -141,7 +147,10 @@ def cmd_publish(args) -> int:
     urls = [f"{base}/{rel}" for rel in manifest["images"]]
     ig = Instagram(os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"], os.environ.get("IG_API_VERSION", ""))
     try:
-        media = ig.post_image(urls[0], manifest["caption"]) if len(urls) == 1 else ig.post_carousel(urls, manifest["caption"])
+        if manifest.get("video"):
+            media = ig.post_reel(f"{base}/{manifest['video']}", manifest["caption"], cover_url=urls[0])
+        else:
+            media = ig.post_image(urls[0], manifest["caption"]) if len(urls) == 1 else ig.post_carousel(urls, manifest["caption"])
     except Exception as exc:
         notify.send(f"❌ Fantasy Guru: posting {manifest['summary']} failed: {exc}")
         raise
@@ -206,8 +215,12 @@ def cmd_samples(args) -> int:
         if not isinstance(result, Post):
             print(f"skip {kind}: {result.reason}")
             continue
-        paths = render_pages(result.pages, out, f"{n:02d}_{kind}")
-        render_story(paths[0], result.summary, builder, out, f"{n:02d}_{kind}")
+        if result.reel:
+            from .video import render_reel
+            render_reel(result.pages[0], result.reel["timeline"], out / f"{n:02d}_{kind}.mp4")
+        else:
+            paths = render_pages(result.pages, out, f"{n:02d}_{kind}")
+            render_story(paths[0], result.summary, builder, out, f"{n:02d}_{kind}")
         captions.append(f"===== {kind} [{builder.theme}] =====\n{result.caption}\n")
         print(f"ok {kind} [{builder.theme}]: {result.summary}")
     (out / "captions.txt").write_text("\n".join(captions), encoding="utf-8")

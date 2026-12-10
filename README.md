@@ -40,6 +40,7 @@ More post types (`src/fantasyguru/more.py`) share three designs: a ranked list w
 | player_of_day | A player in form, big photo | daily |
 | press | Official team news, club by club | daily, when there is fresh news |
 | versus | Two similar players side by side | daily |
+| quiz | **Reel**: a quiz question about an old FPL season, three options, a countdown, then the answer | daily |
 | hot, budget, differential, set_pieces, template_xi, bonus_magnets, fixture_runs | Form, £5.5m or less, under 5% owned, penalty takers, most-owned XI, bonus points, next five matches | one each day of the week |
 | dgw_alert | Double and blank gameweeks | before the deadline, only when one is coming |
 | history | "Old enemies": goals and assists in the last meetings with this week's opponent (match data: ESPN) | before the deadline |

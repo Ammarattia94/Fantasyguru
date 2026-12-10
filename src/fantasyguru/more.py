@@ -43,11 +43,11 @@ TITLES = {
     "template_xi": lambda c: "The <em>template</em>",
     "scout_xi": lambda c: "Scout <em>XI</em>",
     "history": lambda c: 'Old <em class="down">enemies</em>',
-    "player_of_day": lambda c: "", "stat_of_day": lambda c: "",
+    "player_of_day": lambda c: "", "stat_of_day": lambda c: "", "quiz": lambda c: "",
 }
 TEMPLATE = {**{k: "list.html.j2" for k in TITLES}, "price_week": "price_changes.html.j2", "versus": "versus.html.j2",
             "template_xi": "dreamteam.html.j2", "scout_xi": "dreamteam.html.j2",
-            "player_of_day": "player.html.j2", "stat_of_day": "player.html.j2"}
+            "player_of_day": "player.html.j2", "stat_of_day": "player.html.j2", "quiz": "reel_quiz.html.j2"}
 AFTER_GW = ("flops", "club_points")     # these take the finished gameweek as an argument
 
 
@@ -259,6 +259,22 @@ def club_points(b, key: str, gw: int):
                    title="Club <em>power</em>", summary=f"GW{gw} club points: {T[top[0]]['name']}",
                    caption=[f"🏟️ GW{gw}: FPL points by club", "", *[f"{i}. {T[t]['name']} — {total[t]} pts (top: {best[t][0]})" for i, t in enumerate(top, 1)], "",
                             "Time to double up? 👇"])
+
+
+# ---- reels ----------------------------------------------------------------------------------------
+def quiz(b, key: str):
+    """A quiz Reel about a past FPL season: a question, three options, a countdown, then the answer."""
+    from . import quiz as Q, video
+    from .render import html
+    seen = list(b.state.get("quiz_seen") or [])
+    q = Q.make(b.fpl, b.img, key, seen)
+    if not q:
+        return Skip("quiz", key, "no good quiz question could be built today")
+    tl = video.quiz_timeline()
+    page = html("reel_quiz.html.j2", q=q, timeline=tl, handle=b.brand["handle"])
+    cap = b.caption(f"🧠 FPL quiz: {q['question']}", "", *[f"{o['letter']}) {o['label']}" for o in q["options"]], "",
+                    "Comment A, B or C before the buzzer, then watch for the answer. ⏱️", "Follow for a new quiz every day.")
+    return Post("quiz", key, [page], cap, f"Quiz Reel: {q['question']}", {"quiz_seen": (seen + [q["id"]])[-120:]}, reel={"timeline": tl})
 
 
 # ---- clubs and fixtures -------------------------------------------------------------------------
@@ -601,7 +617,7 @@ def history(b, key: str):
 
 KINDS = {f.__name__: f for f in (
     press, hot, differential, budget, bonus_magnets, set_pieces, flops, club_points, fixture_runs, clean_sheets, dgw_alert, deadline,
-    player_of_day, stat_of_day, versus, scout_xi, template_xi, price_week, history,
+    player_of_day, stat_of_day, versus, scout_xi, template_xi, price_week, history, quiz,
     _position("gk_picks", 1, "goalkeepers", "Goalkeeper pick"), _position("def_picks", 2, "defenders", "Defender pick"),
     _position("mid_picks", 3, "midfielders", "Midfielder pick"), _position("fwd_picks", 4, "forwards", "Forward pick"))}
 

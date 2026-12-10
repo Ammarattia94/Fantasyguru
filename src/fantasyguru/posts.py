@@ -50,6 +50,7 @@ class Post:
     caption: str
     summary: str
     state_update: dict = field(default_factory=dict)
+    reel: dict | None = None        # set for a Reel: pages[0] is its scene and this holds the timeline
 
 
 @dataclass

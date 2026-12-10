@@ -14,7 +14,7 @@ on:
         type: choice
         options: [auto, price_changes, price_watch, injuries, roundup, fixtures, buy_sell, captain, team_of_week, review, due_a_haul, suspension,
                   press, stat_of_day, player_of_day, versus, hot, budget, differential, set_pieces, template_xi, bonus_magnets, fixture_runs,
-                  dgw_alert, history, gk_picks, def_picks, mid_picks, fwd_picks, clean_sheets, scout_xi, price_week, deadline, flops, club_points]
+                  dgw_alert, history, gk_picks, def_picks, mid_picks, fwd_picks, clean_sheets, scout_xi, price_week, deadline, flops, club_points, quiz]
         default: auto
       dry_run:
         description: "Dry run: build the images but do not post (download them from the run's artifacts)"

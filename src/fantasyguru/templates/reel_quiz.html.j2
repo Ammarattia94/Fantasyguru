@@ -1,0 +1,121 @@
+{# Quiz Reel, 1080x1920, comic look. Nothing moves by itself: window.seek(t) draws the scene for second t,
+   so every frame can be captured exactly. Keep the action between y=230 and y=1500 (Instagram covers the rest). #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter+Tight:wght@600;700;800;900&display=block" rel="stylesheet">
+<style>
+  :root { --paper: #fff1cf; --ink: #111014; --yellow: #ffd400; --red: #e5202e; --blue: #1d6be0; --green: #12b45a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body { background: var(--blue); font-family: "Inter Tight", "Segoe UI", Arial, sans-serif; color: var(--ink); position: relative; }
+  .rays { position: absolute; inset: -400px; background: repeating-conic-gradient(from 0deg at 50% 44%, rgba(255,255,255,.10) 0deg 5deg, transparent 5deg 10deg); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(17,16,20,.28) 3px, transparent 3.6px); background-size: 22px 22px;
+          -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 38%, transparent 66%, #000 100%); mask-image: linear-gradient(200deg, #000 0%, transparent 38%, transparent 66%, #000 100%); }
+  .abs { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+  .b { font-family: "Bangers", Impact, sans-serif; font-weight: 400; letter-spacing: 2px; }
+  .ink { border: 7px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+
+  #top { top: 196px; align-items: center; gap: 26px; }
+  .logo { font-size: 58px; color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; filter: drop-shadow(4px 4px 0 var(--ink)); }
+  .stamp { font-size: 62px; background: var(--yellow); padding: 6px 30px 2px; transform: rotate(-4deg); }
+  #kick { top: 306px; }
+  #kick span { background: var(--ink); color: var(--yellow); font-size: 40px; padding: 8px 30px 4px; border-radius: 12px; }
+
+  #q { top: 392px; }
+  .bubble { width: 960px; min-height: 236px; background: #fff; border-radius: 34px; padding: 26px 40px 22px; display: flex; align-items: center; gap: 30px; position: relative; }
+  .bubble:after { content: ""; position: absolute; left: 110px; bottom: -44px; border: 24px solid transparent; border-top-color: var(--ink); border-left-color: var(--ink); }
+  .bubble .txt { flex: 1; font-size: 78px; line-height: .98; text-align: center; }
+  .bubble.hero .txt { text-align: left; font-size: 70px; }
+  .hero-pic { width: 196px; height: 196px; flex: none; border-radius: 50%; background: var(--yellow) center top / cover no-repeat; border: 7px solid var(--ink); }
+
+  #opts { top: 700px; flex-direction: column; align-items: center; gap: 24px; }
+  .opt { width: 960px; height: 164px; background: #fff; border-radius: 26px; display: flex; align-items: center; gap: 26px; padding: 0 30px 0 22px; position: relative; }
+  .let { width: 108px; height: 108px; flex: none; background: var(--yellow); border: 6px solid var(--ink); border-radius: 22px; display: grid; place-items: center; font-size: 86px; line-height: 1; padding-top: 6px; }
+  .pic { width: 128px; height: 128px; flex: none; border-radius: 20px; border: 6px solid var(--ink); background: #d9e6ff center top / cover no-repeat; }
+  .who { flex: 1; min-width: 0; }
+  .who .n { font-size: 74px; line-height: 1; white-space: nowrap; }
+  .who .s { font-size: 30px; font-weight: 800; color: #4a4540; margin-top: 2px; }
+  .val { font-size: 60px; white-space: nowrap; color: var(--ink); margin-right: 30px; }
+  .mark { position: absolute; right: -26px; top: -30px; width: 96px; height: 96px; border-radius: 50%; background: var(--green); border: 6px solid var(--ink); display: grid; place-items: center; color: #fff; font-size: 62px; font-weight: 900; }
+
+  #timer { top: 1262px; align-items: center; gap: 26px; }
+  .bar { width: 780px; height: 48px; background: #fff; border-radius: 22px; overflow: hidden; border: 6px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .bar i { display: block; height: 100%; background: var(--yellow); }
+  #secs span { width: 150px; height: 150px; flex: none; background: var(--red); border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 108px; line-height: 1; padding-top: 8px; }
+  #ask { top: 1426px; }
+  #ask span { color: #fff; font-size: 46px; -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; filter: drop-shadow(3px 3px 0 var(--ink)); }
+  #cta { top: 1262px; }
+  #cta span { background: var(--yellow); font-size: 60px; padding: 14px 40px 8px; border-radius: 22px; transform: rotate(-2deg); max-width: 980px; text-align: center; }
+  #follow { top: 1412px; }
+  #follow span { background: var(--ink); color: #fff; font-size: 44px; padding: 12px 34px 6px; border-radius: 16px; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="rays" id="rays"></div><div class="dots"></div>
+<div class="abs" id="top"><span class="b logo">FANTASY GURU</span><span class="b stamp ink" id="stamp">FPL QUIZ</span></div>
+<div class="abs" id="kick"><span class="b">{{ q.kicker }}</span></div>
+<div class="abs" id="q"><div class="bubble ink{{ ' hero' if q.hero }}" id="bubble">
+  {% if q.hero %}<div class="hero-pic" style="background-image:url('{{ q.hero }}')"></div>{% endif %}
+  <div class="b txt" id="qtxt">{{ q.question }}</div></div></div>
+<div class="abs" id="opts">
+  {% for o in q.options %}
+  <div class="opt ink" data-ok="{{ 1 if o.correct else 0 }}">
+    <div class="b let">{{ o.letter }}</div>
+    {% if o.photo %}<div class="pic" style="background-image:url('{{ o.photo }}')"></div>{% endif %}
+    <div class="who"><div class="b n">{{ o.label }}</div>{% if o.sub %}<div class="s">{{ o.sub }}</div>{% endif %}</div>
+    {% if o.value %}<div class="b val">{{ o.value }}</div>{% endif %}
+    {% if o.correct %}<div class="mark">✓</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+<div class="abs" id="timer"><div id="secs"><span class="b ink" id="num">7</span></div><div class="bar"><i id="fill"></i></div></div>
+<div class="abs" id="ask"><span class="b">Comment A, B or C before the buzzer!</span></div>
+<div class="abs" id="cta"><span class="b ink" id="fact">{{ q.fact }}</span></div>
+<div class="abs" id="follow"><span class="b">New quiz every day · {{ handle }}</span></div>
+<div id="flash"></div>
+<script>
+  const T = {{ timeline | tojson }};
+  const $ = id => document.getElementById(id), clamp = x => Math.max(0, Math.min(1, x));
+  const seg = (t, a, d) => clamp((t - a) / d);
+  const back = p => { p -= 1; return p * p * (2.7 * p + 1.7) + 1; };
+  const pop = (el, t, at, d = 0.34, extra = "") => { const p = seg(t, at, d); el.style.opacity = p <= 0 ? 0 : 1; el.style.transform = `scale(${p <= 0 ? 0 : back(p)}) ${extra}`; };
+  const opts = [...document.querySelectorAll(".opt")];
+  window.fit = () => {                       // long questions and names shrink to fit their box
+    const q = $("qtxt"); let s = parseFloat(getComputedStyle(q).fontSize);
+    while (q.scrollHeight > 200 && s > 40) q.style.fontSize = (s -= 2) + "px";
+    document.querySelectorAll(".who .n").forEach(n => { let f = 74; while (n.scrollWidth > n.clientWidth && f > 36) n.style.fontSize = (f -= 2) + "px"; });
+    const f = $("fact"); let fs = 60; while (f.offsetWidth > 960 && fs > 34) f.style.fontSize = (fs -= 2) + "px";
+  };
+  window.seek = t => {
+    $("rays").style.transform = `rotate(${t * 2.2}deg)`;
+    pop($("top"), t, T.top); pop($("kick"), t, T.top + 0.2);
+    pop($("bubble"), t, T.question, 0.4);
+    opts.forEach((o, i) => {
+      const ok = o.dataset.ok === "1", r = seg(t, T.reveal, 0.35);
+      pop(o, t, T.options[i], 0.34, r > 0 && ok ? `scale(${1 + 0.05 * back(r)})` : "");
+      o.style.background = r > 0 && ok ? "#b9f5d0" : "#fff";
+      if (t >= T.options[i]) o.style.opacity = r > 0 && !ok ? 1 - 0.5 * r : 1;
+      const v = o.querySelector(".val"), m = o.querySelector(".mark");
+      if (v) { v.style.opacity = r; v.style.transform = `scale(${r <= 0 ? 0 : back(r)})`; }
+      if (m) pop(m, t, T.reveal + 0.1, 0.3);
+    });
+    const counting = t >= T.count && t < T.reveal, left = T.count + T.secs - t;
+    $("timer").style.opacity = $("ask").style.opacity = counting ? 1 : 0;
+    if (counting) {
+      const n = Math.max(0, Math.ceil(left)), frac = (T.secs - left) % 1;
+      $("num").textContent = n; $("num").style.transform = `scale(${1 + 0.16 * (1 - clamp(frac * 4))})`;
+      $("num").style.background = n <= 3 ? "var(--red)" : "var(--ink)";
+      $("fill").style.width = clamp(left / T.secs) * 100 + "%";
+      $("fill").style.background = n <= 3 ? "var(--red)" : "var(--yellow)";
+    }
+    $("flash").style.opacity = t >= T.reveal ? 0.85 * (1 - seg(t, T.reveal, 0.22)) : 0;
+    pop($("cta"), t, T.reveal + 0.5, 0.4); pop($("follow"), t, T.reveal + 1.3, 0.35);
+  };
+</script>
+</body>
+</html>

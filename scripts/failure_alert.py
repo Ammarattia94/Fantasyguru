@@ -43,7 +43,7 @@ LABELS = {"price_changes": "Price changes", "price_watch": "Price watch", "injur
           "set_pieces": "Penalty takers", "gk_picks": "Goalkeeper picks", "def_picks": "Defender picks", "mid_picks": "Midfielder picks",
           "fwd_picks": "Forward picks", "flops": "Flops of the week", "club_points": "Points by club", "price_week": "Price moves this gameweek",
           "fixture_runs": "Fixture runs", "clean_sheets": "Clean sheet watch", "dgw_alert": "Double / blank alert", "deadline": "Deadline reminder",
-          "versus": "A vs B", "template_xi": "Template XI", "scout_xi": "Scout XI", "history": "Old enemies", "player_of_day": "Player of the day",
+          "versus": "A vs B", "quiz": "Quiz Reel", "template_xi": "Template XI", "scout_xi": "Scout XI", "history": "Old enemies", "player_of_day": "Player of the day",
           "stat_of_day": "Stat of the day"}
 # A retry always starts the workflow in its automatic mode: there every post is checked against
 # state/posted.json before it is built, which is what keeps a post from going out twice.

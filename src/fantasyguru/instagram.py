@@ -96,6 +96,21 @@ class Instagram:
         log.info("published carousel %s", media_id)
         return media_id
 
+    def post_reel(self, video_url: str, caption: str, cover_url: str = "") -> str:
+        """A Reel from a public mp4 URL (also shown in the feed). Instagram needs longer to process video."""
+        params = dict(media_type="REELS", video_url=video_url, caption=caption, share_to_feed="true")
+        if cover_url:
+            params["cover_url"] = cover_url
+        cid = self._create(**params)
+        was, self.poll_timeout = self.poll_timeout, max(self.poll_timeout, 600.0)
+        try:
+            self.wait_ready(cid)
+        finally:
+            self.poll_timeout = was
+        media_id = self._publish(cid)
+        log.info("published reel %s", media_id)
+        return media_id
+
     def post_story(self, image_url: str) -> str:
         cid = self._create(image_url=image_url, media_type="STORIES")
         self.wait_ready(cid)
