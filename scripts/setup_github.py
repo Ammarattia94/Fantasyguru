@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import subprocess
+from pathlib import Path
 import sys
 
 import httpx
@@ -17,7 +18,14 @@ from nacl import encoding, public
 OWNER, REPO = "Ammarattia94", "fantasyguru"
 API = f"https://api.github.com/repos/{OWNER}/{REPO}"
 
-def ask(label: str, optional: bool = False) -> str:
+ENV = Path(__file__).resolve().parents[1] / ".env"  # optional, never committed: NAME=value lines, used instead of typing
+PRESET = dict(line.strip().split("=", 1) for line in ENV.read_text(encoding="utf-8").splitlines() if "=" in line) if ENV.exists() else {}
+
+
+def ask(label: str, optional: bool = False, name: str = "") -> str:
+    if PRESET.get(name):
+        print(f"  {label}: (from .env)")
+        return PRESET[name].strip()
     while True:
         value = input(f"  {label}: ").strip()  # visible on purpose: pasting into a hidden prompt fails in PowerShell
         if value or optional:
@@ -41,7 +49,7 @@ def instagram_user(token: str) -> tuple[str, str]:
     if len(found) == 1:
         return str(found[0]["id"]), found[0].get("username", "")
     print("    This token cannot list your Pages, so type the Instagram account ID (a long number starting with 1784).")
-    ig_id = input("  Instagram account ID: ").strip()
+    ig_id = ask("Instagram account ID", name="IG_USER_ID")
     r = httpx.get(f"{fb}/{ig_id}", params={"fields": "username", "access_token": token})
     if r.status_code != 200:
         sys.exit(f"That ID does not work with this token: {r.text[:200]}")
@@ -70,24 +78,27 @@ def main() -> None:
     box = public.SealedBox(public.PublicKey(key.json()["key"].encode(), encoding.Base64Encoder()))
 
     print("\nPaste the token of the Fantasy Guru Instagram account and press Enter (right-click pastes in PowerShell).\n")
-    ig_token = ask("Instagram token (starts with IGAA or EAA)")
+    ig_token = ask("Instagram token (starts with IGAA or EAA)", name="IG_ACCESS_TOKEN")
     ig_id, username = instagram_user(ig_token)
     print(f"    Instagram OK: @{username}")
 
     values = {"IG_ACCESS_TOKEN": ig_token, "IG_USER_ID": ig_id}
     print("\n  Telegram alerts (optional: press Enter to skip). You can reuse the bot you already have.")
-    tg_token = ask("Telegram bot token (from @BotFather)", optional=True)
+    tg_token = ask("Telegram bot token (from @BotFather)", optional=True, name="TELEGRAM_BOT_TOKEN")
     if tg_token:
         r = httpx.get(f"https://api.telegram.org/bot{tg_token}/getMe")
         if r.status_code != 200:
             sys.exit("Telegram rejected that bot token.")
         print(f"    Telegram OK: @{r.json()['result'].get('username')}")
-        values |= {"TELEGRAM_BOT_TOKEN": tg_token, "TELEGRAM_CHAT_ID": ask("Telegram chat ID (a number)")}
+        values |= {"TELEGRAM_BOT_TOKEN": tg_token, "TELEGRAM_CHAT_ID": ask("Telegram chat ID (a number)", name="TELEGRAM_CHAT_ID")}
     for name, value in values.items():
         enc = base64.b64encode(box.encrypt(value.encode())).decode()
         r = gh.put(f"{API}/actions/secrets/{name}", json={"encrypted_value": enc, "key_id": key.json()["key_id"]})
         r.raise_for_status()
         print(f"    saved {name}")
+    if ENV.exists():
+        ENV.unlink()
+        print("    deleted .env (the tokens now live only in GitHub)")
 
     r = gh.post(f"{API}/pages", json={"build_type": "workflow"})
     if r.status_code in (201, 409):  # 409 = already on
