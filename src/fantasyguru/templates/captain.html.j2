@@ -1,0 +1,39 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .hero { position: relative; margin-top: 18px; height: 470px; }
+  .hero .p { position: absolute; right: -40px; bottom: 0; height: 470px; filter: drop-shadow(-14px 8px 0 rgba(18,19,22,.18)); }
+  .hero .c { position: absolute; right: 60px; bottom: 60px; width: 300px; height: 300px; }
+  .hero .band { position: absolute; left: 0; bottom: 40px; }
+  .hero .band .k { display: inline-block; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 26px; letter-spacing: 3px; padding: 6px 14px; }
+  .hero .band .n { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 128px; text-transform: uppercase; line-height: .9; margin-top: 10px; }
+  .hero .band .m { font-size: 28px; font-weight: 700; margin-top: 8px; }
+  .hero .band .num { font-size: 96px; color: var(--up); }
+  .rest { flex: 1; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .row { display: grid; grid-template-columns: 50px 56px 1fr auto; align-items: center; gap: 16px; background: var(--card); border-radius: 14px; padding: 10px 20px; flex: 1; max-height: 124px;
+         box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .rk { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 46px; color: var(--mute); }
+  .row img { width: 52px; height: 52px; }
+  .n { font-weight: 900; font-size: 32px; }
+  .n span { font-weight: 600; font-size: 21px; color: var(--mute); margin-left: 8px; }
+  .row .num { font-size: 52px; text-align: right; }
+  .row small { display: block; font-weight: 800; font-size: 14px; color: var(--mute); letter-spacing: 1px; text-transform: uppercase; text-align: right; }
+{% endblock %}
+{% block meta %}GW{{ gw }} · deadline {{ deadline }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:118px">{{ (title_html or "Captain <em>picks</em>")|safe }}</div>
+  <div class="hero">
+    {% if top.photo %}<img class="p" src="{{ top.photo }}" alt="">{% else %}<img class="c crest" src="{{ top.crest }}" alt="">{% endif %}
+    <div class="band"><span class="k">OUR CAPTAIN</span>
+      <div class="n">{{ top.name }}</div>
+      <div class="m">{{ top.fixture }} · <span class="num">{{ top.ep }}</span> expected pts</div>
+      <div class="m" style="font-weight:600;color:var(--mute)">{{ top.why }}</div></div>
+  </div>
+  <div class="rest">
+    {% for r in rest %}
+    <div class="row"><div class="rk">{{ loop.index + 1 }}</div><img class="crest" src="{{ r.crest }}" alt="">
+      <div class="n">{{ r.name }}<span>{{ r.fixture }}</span></div>
+      <div><div class="num">{{ r.ep }}</div><small>expected pts</small></div></div>
+    {% endfor %}
+  </div>
+{% endblock %}
+{% block source %}Expected points: official FPL · picks: our model{% endblock %}

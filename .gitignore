@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+out/
+site/
+samples*/
+captain_options/
+profile_options/
+.pytest_cache/
+.env
+# old preview script that needs the AKHBAR project; use `python -m fantasyguru samples`
+/samples.py

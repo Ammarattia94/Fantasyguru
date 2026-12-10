@@ -1,0 +1,39 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .big { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .box { background: var(--card); border-radius: 20px; padding: 20px 26px; box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .box .l { font-weight: 800; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: var(--mute); }
+  .box .num { font-size: 120px; }
+  .box.dark { background: var(--ink); color: var(--paper); }
+  .box.dark .num { color: var(--up); }
+  .box .s { font-size: 23px; font-weight: 600; }
+  .sec { margin-top: 22px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 50px; text-transform: uppercase; color: var(--down); }
+  .flops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .fl { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 14px; padding: 10px 16px; box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .fl img { width: 46px; height: 46px; }
+  .fl .n { flex: 1; font-weight: 900; font-size: 27px; }
+  .fl .n small { display: block; font-weight: 600; font-size: 18px; color: var(--mute); }
+  .fl .num { font-size: 50px; color: var(--down); }
+  .chips { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .chipbox { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 14px 16px; }
+  .chipbox .l { font-weight: 800; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; opacity: .7; }
+  .chipbox .num { font-size: 50px; color: var(--up); margin-top: 6px; }
+{% endblock %}
+{% block meta %}GW{{ gw }} review{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:118px">{{ (title_html or "GW" ~ gw ~ " <em>in numbers</em>")|safe }}</div>
+  <div class="big">
+    <div class="box"><div class="l">Average score</div><div class="num">{{ avg }}</div><div class="s">points</div></div>
+    <div class="box dark"><div class="l">Highest score</div><div class="num">{{ high }}</div><div class="s">points</div></div>
+    <div class="box"><div class="l">Most captained</div><div class="num" style="font-size:72px;margin-top:10px">{{ cap.name }}</div><div class="s">returned {{ cap.pts }} pts ({{ cap.pts * 2 }} as captain)</div></div>
+    <div class="box"><div class="l">Player of the week</div><div class="num" style="font-size:72px;margin-top:10px">{{ top.name }}</div><div class="s">{{ top.pts }} pts · {{ top.own }}% owned</div></div>
+  </div>
+  <div class="sec">▼ Popular players who blanked</div>
+  <div class="flops">
+    {% for f in flops %}
+    <div class="fl"><img class="crest" src="{{ f.crest }}" alt=""><div class="n">{{ f.name }}<small>{{ f.own }}% owned</small></div><div class="num">{{ f.pts }}</div></div>
+    {% endfor %}
+  </div>
+  {% if chips %}<div class="sec" style="color:var(--ink)">Chips played</div>
+  <div class="chips" style="margin-top:10px">{% for c in chips %}<div class="chipbox"><div class="l">{{ c.name }}</div><div class="num">{{ c.n }}</div></div>{% endfor %}</div>{% endif %}
+{% endblock %}

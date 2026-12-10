@@ -1,0 +1,69 @@
+name: Watch for posts
+
+# GitHub's 10-minute schedule is often late or skipped. This watcher stays running (about
+# 5h45m per run) and checks every 3 minutes itself; when a post is due it starts the
+# "Post to Instagram" workflow. The hourly schedule only has to restart it. A new watcher
+# waits while one is running. It stops at once while the Instagram secrets are not set.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      PYTHONPATH: src
+      GH_TOKEN: ${{ github.token }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+    steps:
+      - name: Instagram set up?
+        id: ready
+        run: |
+          if [ -n "$IG_USER_ID" ] && [ -n "$IG_ACCESS_TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Instagram secrets are not set yet: nothing to watch."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-check.txt
+
+      - if: steps.ready.outputs.ok == 'true'
+        run: pip install -r requirements-check.txt
+
+      - name: Check every 3 minutes and start a post when one is due
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          end=$((SECONDS + 345 * 60))
+          while [ $SECONDS -lt $end ]; do
+            git pull -q --rebase || true   # latest posted.json, so nothing is posted twice
+            busy=$(gh run list --workflow post.yml --limit 20 --json status \
+                     --jq '[.[] | select(.status != "completed")] | length' || echo 1)
+            if [ "$busy" != "0" ]; then sleep 60; continue; fi
+            out=$(mktemp)
+            GITHUB_OUTPUT=$out python -m fantasyguru check || true
+            if grep -q '^run=true' "$out"; then
+              echo "$(date -u +%H:%M) due: $(sed -n 's/^kind=//p' "$out") -> starting the post workflow"
+              gh workflow run post.yml --ref "${{ github.ref_name }}" -f kind=auto -f dry_run=false || true
+              sleep 120
+            else
+              sleep 180
+            fi
+          done

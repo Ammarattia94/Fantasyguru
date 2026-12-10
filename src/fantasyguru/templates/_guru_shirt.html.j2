@@ -1,0 +1,13 @@
+{% extends "_guru.html.j2" %}
+{# Guru + football: the back of the shirt. A giant name and number glow behind the featured player. #}
+{% block theme_style %}
+  .jersey { position: absolute; left: -10px; top: 150px; width: 640px; text-align: center; pointer-events: none; font-family: "Bangers", Impact, sans-serif; }
+  .jersey .nm { font-size: 96px; letter-spacing: 8px; line-height: 1; color: transparent; -webkit-text-stroke: 3px rgba(255,210,58,.85);
+                filter: drop-shadow(0 0 10px rgba(255,170,0,.6)); }
+  .jersey .no { font-size: 700px; line-height: .82; color: rgba(255,194,26,.07); -webkit-text-stroke: 7px rgba(255,194,26,.55);
+                filter: drop-shadow(0 0 14px #ffb000) drop-shadow(0 0 40px #ff6a00); }
+  .hero::before { opacity: .55; }
+{% endblock %}
+{% block deco %}
+{% if shirt %}<div class="jersey"><div class="no">{{ shirt }}</div></div>{% endif %}
+{% endblock %}

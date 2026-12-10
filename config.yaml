@@ -1,0 +1,33 @@
+# Fantasy Guru settings. Times are Cairo time (display.timezone).
+brand:
+  name: "Fantasy Guru"
+  handle: "@fantasyguru94"
+
+display:
+  timezone: "Africa/Cairo"
+  label: "Cairo time"
+
+# Look of the posts: one of comic | guru | clean, or a list to pick from at random for each post.
+theme: [comic, guru]
+
+# When each post goes out. A run every 10 minutes posts at most one thing: the first one due.
+schedule:
+  price_changes: "09:30"        # daily: last night's price risers and fallers
+  injuries: "13:00"             # daily, only when there are new injury / suspension flags
+  buy_sell: "18:00"             # daily
+  price_watch: "21:00"          # daily: closest to rising / falling tonight
+  fixtures_hours_before: 72     # next gameweek's fixtures, this many hours before the deadline...
+  fixtures_after: "12:00"       # ...and not before this time of day
+  suspension_hours_before: 30   # players one yellow card from a ban
+  suspension_after: "15:00"
+  captain_hours_before: 6       # captain picks on deadline day
+  review: "10:00"               # after a gameweek is finished and checked by FPL
+  team_of_week: "14:00"
+  due_a_haul: "19:00"
+  roundup_max_age_hours: 12     # kickoff-slot round-ups: post finished slots up to this old
+
+fpl:
+  horizon_gws: 4
+  min_minutes: 270
+
+hashtags: ["#FPL", "#FantasyPremierLeague", "#FPLCommunity", "#FPLTips", "#PremierLeague"]

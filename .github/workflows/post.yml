@@ -1,0 +1,194 @@
+name: Post to Instagram
+
+on:
+  schedule:
+    # Every 10 minutes, 05:00-23:59 UTC. Each run first does a quick check and only builds when
+    # a post is due (times are in config.yaml, Cairo time). One run posts at most one thing.
+    - cron: "*/10 5-23 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "What to post"
+        type: choice
+        options: [auto, price_changes, price_watch, injuries, roundup, fixtures, buy_sell, captain, team_of_week, review, due_a_haul, suspension]
+        default: auto
+      dry_run:
+        description: "Dry run: build the images but do not post (download them from the run's artifacts)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fantasyguru
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.check.outputs.kind }}
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      # the branch tip, not the commit that queued this run: it holds the latest posted.json
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-check.txt
+
+      - run: pip install -r requirements-check.txt
+
+      - name: Anything due?
+        id: check
+        env:
+          PYTHONPATH: src
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          if [ "$KIND" = "auto" ]; then KIND=""; fi
+          python -m fantasyguru check --kind "$KIND" ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+
+  build:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      skip: ${{ steps.build.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Install Python packages and Chromium
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Build the post
+        id: build
+        env:
+          PYTHONPATH: src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          if [ "$KIND" = "auto" ]; then KIND=""; fi
+          python -m fantasyguru build --kind "$KIND" --run-id "${{ github.run_id }}"
+
+      - name: Remember posts that had nothing to show
+        if: steps.build.outputs.state_changed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        run: |
+          git config user.name "fantasyguru-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/posted.json
+          git commit -m "state: record skipped posts from run ${{ github.run_id }}" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+      - name: Save build output
+        if: steps.build.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: post
+          path: |
+            out/
+            site/
+          retention-days: 7
+
+      - name: Prepare images for GitHub Pages
+        if: steps.build.outputs.skip == 'false'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.skip == 'false' && (github.event_name != 'workflow_dispatch' || !inputs.dry_run)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  publish:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-check.txt
+
+      - run: pip install -r requirements-check.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: post
+
+      - name: Publish to Instagram
+        env:
+          PYTHONPATH: src
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m fantasyguru publish --manifest out/manifest.json --base-url "${{ needs.deploy.outputs.page_url }}"
+
+      - name: Save posted memory
+        if: always()
+        run: |
+          git config user.name "fantasyguru-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/posted.json
+          git commit -m "state: record post from run ${{ github.run_id }}" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+  alert:
+    # Telegram message when any part of a run fails
+    needs: [check, build, deploy, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then exit 0; fi
+          curl -s -X POST "https://api.telegram.org/bot$TOKEN/sendMessage" \
+            --data-urlencode "chat_id=$CHAT" \
+            --data-urlencode "text=❌ Fantasy Guru post failed. Details: $RUN_URL" > /dev/null

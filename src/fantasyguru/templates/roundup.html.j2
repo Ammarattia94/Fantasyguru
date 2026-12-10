@@ -1,0 +1,38 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .games { margin-top: 30px; display: flex; flex-direction: column; gap: 18px; }
+  .g { background: var(--card); border-radius: 20px; padding: 18px 24px; box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
+  .t { display: flex; align-items: center; gap: 14px; font-weight: 900; font-size: 34px; text-transform: uppercase; }
+  .t.a { justify-content: flex-end; }
+  .t img { width: 60px; height: 60px; }
+  .sc { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 76px; line-height: 1; padding: 0 18px;
+        background: var(--ink); color: var(--paper); border-radius: 12px; }
+  .ret { margin-top: 12px; display: grid; grid-template-columns: 150px 1fr; row-gap: 6px; font-size: 23px; }
+  .ret dt { font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--mute); font-size: 19px; padding-top: 3px; }
+  .ret dd { font-weight: 600; }
+  .ret dd b { font-weight: 900; }
+  .ret dd .bp { display: inline-block; background: var(--up); color: #fff; font-weight: 900; border-radius: 6px; padding: 0 7px; margin-right: 4px; font-size: 19px; }
+{% endblock %}
+{% block meta %}GW{{ gw }} · {{ slot }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:112px">{{ (title_html or slot_title ~ " <em>returns</em>")|safe }}</div>
+  <div class="sub">{{ n }} match{{ "es" if n != 1 }}{% if pages > 1 %} · {{ page }}/{{ pages }}{% endif %} · goals, assists, clean sheets, bonus</div>
+  <div class="games" style="zoom: {{ 1.4 if games|length == 1 else 1.2 if games|length == 2 else 1 }}">
+    {% for g in games %}
+    <div class="g">
+      <div class="score">
+        <div class="t"><img class="crest" src="{{ g.h_crest }}" alt="">{{ g.h }}</div>
+        <div class="sc">{{ g.hs }}–{{ g.as_ }}</div>
+        <div class="t a">{{ g.a }}<img class="crest" src="{{ g.a_crest }}" alt=""></div>
+      </div>
+      <dl class="ret">
+        {% if g.goals %}<dt>Goals</dt><dd>{{ g.goals }}</dd>{% endif %}
+        {% if g.assists %}<dt>Assists</dt><dd>{{ g.assists }}</dd>{% endif %}
+        {% if g.cs %}<dt>Clean sheet</dt><dd>{{ g.cs }}</dd>{% endif %}
+        {% if g.bonus %}<dt>Bonus</dt><dd>{% for b in g.bonus %}<span class="bp">{{ b.v }}</span><b>{{ b.n }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</dd>{% endif %}
+      </dl>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}

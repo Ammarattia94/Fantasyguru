@@ -1,0 +1,89 @@
+{% extends "_guru.html.j2" %}
+{# Superhero comic-book: newsprint, Ben-Day dots, hard black ink, an action burst behind the hero and a speech bubble.
+   Inspired by classic superhero comics in general; no publisher's logo, characters or names. #}
+{% block theme_style %}
+  :root { --paper: #fff1cf; --ink: #111014; --up: #ffd400; --down: #e5202e; --doubt: #1d6be0; --mute: #4a4540; --card: #ffffff; --edge: #111014; }
+  body { background: var(--paper); }
+  .burst { background: repeating-conic-gradient(from 0deg at 80% 40%, rgba(17,16,20,.13) 0deg 1.4deg, transparent 1.4deg 9deg) !important; }
+  .glow { background: radial-gradient(700px 600px at 80% 40%, rgba(255,212,0,.55), transparent 65%) !important; }
+  .dots { opacity: .5 !important; background-image: radial-gradient(#e5202e 3px, transparent 3.6px) !important; background-size: 20px 20px !important;
+          -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 45%) !important; mask-image: linear-gradient(160deg, #000 0%, transparent 45%) !important; }
+  .vig { background: none !important; }
+  .bolt { display: none; }
+  .logo { color: var(--down); filter: drop-shadow(3px 3px 0 var(--edge)); -webkit-text-stroke: 1.5px var(--edge); }
+  .cmark { width: 64px; height: 64px; display: grid; place-items: center; position: relative; }
+  .cmark svg { position: absolute; inset: 0; }
+  .cmark b { position: relative; font-family: "Bangers", Impact, sans-serif; font-weight: 400; font-size: 26px; color: var(--edge); -webkit-text-stroke: 0; }
+  .meta { background: var(--up) !important; color: var(--edge) !important; border: 3px solid var(--edge) !important; transform: none !important; box-shadow: 4px 4px 0 var(--edge); }
+  .title { background: linear-gradient(180deg, #fff59a 0%, #ffd400 55%, #ffb000 100%) !important; -webkit-background-clip: text !important; background-clip: text !important;
+           -webkit-text-stroke: 4px var(--edge) !important; filter: drop-shadow(6px 6px 0 var(--down)) drop-shadow(5px 5px 0 var(--edge)) !important; transform: rotate(-3deg); }
+  .title em { background: linear-gradient(180deg, #ffffff 0%, #8fc0ff 45%, #1d6be0 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .title em.down { background: linear-gradient(180deg, #ffd6d6, #e5202e) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .sub, .m { color: var(--mute) !important; }
+  .title { position: relative; z-index: 5; }
+  .row, .g, .box, .f, .fl, .chipbox { background: #fff !important; border: 4px solid var(--edge) !important; border-left: 14px solid var(--down) !important;
+                                      box-shadow: 7px 7px 0 var(--edge) !important; }
+  .row .num, .stat .num, .p .num { color: var(--down) !important; filter: drop-shadow(2px 2px 0 var(--edge)) !important; -webkit-text-stroke: 1px var(--edge); }
+  .rk { color: var(--doubt) !important; }
+  .n, .name, .t { color: var(--ink) !important; }
+  .hero::before { content: ""; right: -170px; bottom: -170px; width: 820px; height: 820px; border-radius: 0 !important;
+                  background: #ffd400 !important; border: none;
+                  clip-path: polygon(50% 0%,57% 30%,79% 9%,68% 38%,98% 30%,73% 50%,100% 66%,69% 63%,80% 93%,56% 72%,47% 100%,41% 71%,16% 90%,30% 61%,0% 64%,27% 47%,3% 27%,33% 34%,24% 4%,45% 28%); }
+  .hero::after { content: ""; position: absolute; right: -150px; bottom: -150px; width: 780px; height: 780px; z-index: 0;
+                 background: radial-gradient(#e5202e 2.6px, transparent 3.2px) 0 0 / 16px 16px; opacity: .35;
+                 clip-path: polygon(50% 0%,57% 30%,79% 9%,68% 38%,98% 30%,73% 50%,100% 66%,69% 63%,80% 93%,56% 72%,47% 100%,41% 71%,16% 90%,30% 61%,0% 64%,27% 47%,3% 27%,33% 34%,24% 4%,45% 28%); }
+  .hero .p { z-index: 1; filter: drop-shadow(3px 0 0 var(--edge)) drop-shadow(-3px 0 0 var(--edge)) drop-shadow(0 3px 0 var(--edge)) drop-shadow(0 -3px 0 var(--edge))
+             drop-shadow(14px 10px 0 var(--down)) !important; }
+  .hero .band { z-index: 2; }
+  .hero .band .k { background: var(--doubt) !important; color: #fff !important; border: 3px solid var(--edge) !important; }
+  .hero .band .n { color: #fff !important; -webkit-text-stroke: 4px var(--edge); filter: drop-shadow(6px 6px 0 var(--edge)) !important; }
+  .hero .band .num { color: var(--down) !important; -webkit-text-stroke: 2px var(--edge); }
+  .bubble { position: absolute; left: 470px; top: 330px; z-index: 30; background: #fff; border: 4px solid var(--edge); border-radius: 50%;
+            padding: 26px 34px; font-family: "Bangers", Impact, sans-serif; font-size: 50px; letter-spacing: 1px; color: var(--edge); transform: rotate(-6deg); box-shadow: 5px 5px 0 var(--edge); }
+  .bubble::after { content: ""; position: absolute; right: -36px; bottom: 6px; width: 60px; height: 40px; background: #fff; border-right: 4px solid var(--edge); border-bottom: 4px solid var(--edge);
+                   clip-path: polygon(0 0, 100% 100%, 0 60%); }
+  .footer { border-top-color: var(--edge) !important; }
+  .footer b { color: var(--down) !important; -webkit-text-stroke: 1px var(--edge); }
+
+  /* ---- readability: dark ink on light paper and white cards; yellow only as a fill or outlined ---- */
+  :root { --mute: #3b3631; --good: #1557c0; }
+  .burst { background: repeating-conic-gradient(from 0deg at 80% 40%, rgba(17,16,20,.08) 0deg 1.4deg, transparent 1.4deg 9deg) !important; }
+  .sub { color: var(--ink) !important; text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
+  .sec, .col h3 { -webkit-text-stroke: 1.5px var(--edge); paint-order: stroke fill; }
+  .sec small { -webkit-text-stroke: 0; color: var(--mute) !important; font-weight: 800 !important; }
+  .day { color: var(--edge) !important; text-shadow: none; }
+  /* "good" numbers in blue, "bad" in red, neutral in ink with a yellow shadow: never yellow text on white */
+  .col.up .row .p .num, .row.up .stat .num, .pct.up { color: var(--good) !important; filter: drop-shadow(2px 2px 0 var(--edge)) !important; -webkit-text-stroke: 0; }
+  .up .p small { color: var(--good) !important; }
+  .down .p small { color: var(--down) !important; }
+  .pct.down { filter: drop-shadow(2px 2px 0 var(--edge)) !important; }
+  .box .num, .chipbox .num { color: var(--ink) !important; filter: drop-shadow(3px 3px 0 var(--up)) !important; }
+  .box.dark { background: var(--down) !important; }
+  .box.dark .l, .box.dark .s { color: #fff !important; }
+  .box.dark .num { color: #fff !important; -webkit-text-stroke: 2px var(--edge); filter: drop-shadow(5px 5px 0 var(--edge)) !important; }
+  /* fixture difficulty: dark text on light chips, white text on dark chips */
+  .fdr1, .fdr2 { background: var(--up) !important; color: var(--edge) !important; }
+  .fdr3 { background: #e4dfd2 !important; color: var(--edge) !important; }
+  .fdr4 { background: var(--down) !important; color: #fff !important; }
+  .fdr5 { background: #7a0010 !important; color: #fff !important; }
+  /* team of the week: green pitch, white names on black tags */
+  .pitch { background: radial-gradient(circle at 50% 45%, #2fa35e, #146a39 78%) !important; }
+  .pitch svg.lines { stroke: rgba(255,255,255,.5); }
+  .pl .n { color: #fff !important; border-color: var(--edge) !important; }
+  .total { color: #fff !important; text-shadow: 2px 2px 0 var(--edge); }
+  .total .num { color: #fff !important; -webkit-text-stroke: 2px var(--edge); }
+  .row.d .st .num { color: var(--good) !important; }
+  /* comic-native photo tiles and bars: flat ink-outlined colour, no glow */
+  .ph { background: #ffd400 radial-gradient(#e5202e 2px, transparent 2.6px) 0 0 / 11px 11px !important; }
+  .pl .ph { border-width: 4px !important; }
+  .ph img.p, .pl .ph img.p { filter: none !important; }
+  .bar { background: #fff !important; border: 3px solid var(--edge) !important; }
+  .bars .bar { height: 20px !important; }
+  .bar i { box-shadow: none !important; border-radius: 0 !important; }
+  .bar.x i { background: var(--doubt) !important; }
+  .bar.r i, .bar.up i, .up .bar i { background: var(--up) !important; border-right: 3px solid var(--edge); }
+  .bar.down i { background: var(--down) !important; border-right: 3px solid var(--edge); }
+  .bar b { background: var(--edge) !important; }
+{% endblock %}
+{% block mark %}<span class="cmark"><svg viewBox="0 0 64 64"><path d="M32 2 L38 20 L56 10 L46 28 L62 34 L44 40 L52 58 L34 48 L26 62 L22 44 L4 50 L16 34 L2 22 L20 22 L16 4 L30 16 Z" fill="#ffd400" stroke="#111014" stroke-width="3"/></svg><b>FG</b></span>{% endblock %}
+{% block deco %}{% if bubble %}<div class="bubble">{{ bubble }}</div>{% endif %}{% endblock %}

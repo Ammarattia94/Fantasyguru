@@ -1,0 +1,34 @@
+{% extends "_guru.html.j2" %}
+{# Guru + football: the energy orb is a football on fire, and a power shot streaks behind the headline. #}
+{% macro ball(size) %}<svg width="{{ size }}" height="{{ size }}" viewBox="-50 -50 100 100">
+  <circle r="47" fill="#fffdf4" stroke="#05020c" stroke-width="5"/>
+  <path d="M0 -15 L14.3 -4.6 L8.8 12.1 H-8.8 L-14.3 -4.6 Z" fill="#05020c"/>
+  <path d="M0 -15 V-33 M14.3 -4.6 L31 -10 M8.8 12.1 L19 27 M-8.8 12.1 L-19 27 M-14.3 -4.6 L-31 -10" stroke="#05020c" stroke-width="4"/>
+  <path d="M-12 -44 L0 -33 L12 -44 M33 -27 L31 -10 L44 -3 M38 25 L19 27 L17 43 M-17 43 L-19 27 L-38 25 M-44 -3 L-31 -10 L-33 -27" fill="none" stroke="#05020c" stroke-width="4"/>
+</svg>{% endmacro %}
+{% block theme_style %}
+  .fb { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%;
+        filter: drop-shadow(0 0 8px #ffd23a) drop-shadow(0 0 22px #ff7a00) drop-shadow(0 0 40px #ff3b00); }
+  .shot { position: absolute; left: 0; top: 118px; width: 1080px; height: 220px; pointer-events: none; }
+  .shot .trail { position: absolute; right: 120px; top: 58px; width: 980px; height: 100px; border-radius: 50px 0 0 50px;
+                 background: linear-gradient(90deg, transparent 0%, rgba(255,60,0,.25) 25%, rgba(255,140,0,.75) 62%, #ffe27a 88%, #fffbe0 100%);
+                 clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%); filter: blur(5px); }
+  .shot .core { position: absolute; right: 150px; top: 88px; width: 760px; height: 40px;
+                background: linear-gradient(90deg, transparent, rgba(255,255,230,.9)); clip-path: polygon(0 48%, 100% 0, 100% 100%, 0 52%); filter: blur(2px); }
+  .shot .flame { position: absolute; right: 70px; top: 40px; width: 190px; height: 140px; border-radius: 50%;
+                 background: radial-gradient(circle at 60% 50%, #fff7c2, #ffb000 35%, rgba(255,70,0,.7) 60%, transparent 72%); filter: blur(6px); }
+  .shot .b { position: absolute; right: 86px; top: 56px; filter: drop-shadow(0 0 12px #ffd23a) drop-shadow(0 0 30px #ff7a00); transform: rotate(-20deg); }
+  .streak { position: absolute; height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffe9a8); }
+  .bolt { display: none; }
+  .title { position: relative; z-index: 2; }
+{% endblock %}
+{% block mark %}<span class="fb">{{ ball(56) }}</span>{% endblock %}
+{% block deco %}
+<div class="shot">
+  <div class="trail"></div><div class="core"></div><div class="flame"></div>
+  <div class="streak" style="right:250px; top:40px; width:420px"></div>
+  <div class="streak" style="right:260px; top:176px; width:360px"></div>
+  <div class="streak" style="right:330px; top:20px; width:220px; opacity:.6"></div>
+  <span class="b">{{ ball(118) }}</span>
+</div>
+{% endblock %}

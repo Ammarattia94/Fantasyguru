@@ -1,0 +1,37 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .sec { margin-top: 16px; display: flex; align-items: baseline; gap: 14px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 56px; text-transform: uppercase; }
+  .sec.up { color: var(--up); } .sec.down { color: var(--down); }
+  .sec small { font-family: "Inter Tight", sans-serif; font-size: 20px; font-weight: 700; color: var(--mute); text-transform: none; }
+  .row { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 18px; background: var(--card); border-radius: 16px;
+         padding: 8px 20px 8px 8px; margin-top: 8px; box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .ph { width: 96px; height: 96px; border-radius: 10px; background: #e6e1d5; overflow: hidden; position: relative; display: grid; place-items: center; }
+  .ph img.p { position: absolute; top: 4px; width: 96px; height: 120px; object-fit: cover; object-position: 50% 0; }
+  .ph img.c { width: 60px; height: 60px; }
+  .n { font-weight: 900; font-size: 32px; white-space: nowrap; }
+  .n span { font-weight: 600; font-size: 20px; color: var(--mute); margin-left: 6px; }
+  .why { font-size: 21px; font-weight: 600; margin-top: 2px; }
+  .fx { display: flex; gap: 6px; margin-top: 6px; }
+  .fx .chip { min-width: 0; font-size: 16px; padding: 3px 7px; }
+  .stat { text-align: right; }
+  .stat .num { font-size: 58px; }
+  .up .stat .num, .row.up .stat .num { color: var(--up); } .row.down .stat .num { color: var(--down); }
+  .stat small { display: block; font-weight: 800; font-size: 15px; letter-spacing: 1px; color: var(--mute); text-transform: uppercase; }
+{% endblock %}
+{% block meta %}GW{{ gw }} · {{ gw_range }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:112px">{{ (title_html or "<em>Buy</em> · <em class=\"down\">sell</em>")|safe }}</div>
+  <div class="sub">By the numbers: expected points, form, next 4 fixtures</div>
+  {% for side, label, rows in [("up", "Buy", buys), ("down", "Sell", sells)] %}
+  <div class="sec {{ side }}">{{ label }}<small>{{ "best projected points" if side == "up" else "tough run or poor numbers" }}</small></div>
+  {% for r in rows %}
+  <div class="row {{ side }}">
+    <div class="ph">{% if r.photo %}<img class="p" src="{{ r.photo }}" alt="">{% else %}<img class="c crest" src="{{ r.crest }}" alt="">{% endif %}</div>
+    <div><div class="n">{{ r.name }}<span>{{ r.team }} · {{ r.pos }} · £{{ r.price }}</span></div><div class="why">{{ r.why }}</div>
+      <div class="fx">{% for f in r.fx %}<span class="chip fdr{{ f.d }}">{{ f.label }}</span>{% endfor %}</div></div>
+    <div class="stat"><div class="num">{{ r.stat }}</div><small>{{ r.stat_label }}</small></div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+{% endblock %}
+{% block source %}Data: official FPL API · our model{% endblock %}

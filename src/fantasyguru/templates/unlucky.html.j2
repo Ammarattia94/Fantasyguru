@@ -1,0 +1,35 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .rows { flex: 1; margin: 26px 0 20px; display: flex; flex-direction: column; gap: 14px; }
+  .row { display: grid; grid-template-columns: 96px 1fr 150px; gap: 18px; align-items: center; background: var(--card); border-radius: 16px; padding: 8px 20px 8px 8px; flex: 1; max-height: 190px;
+         box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .ph { width: 96px; height: 96px; border-radius: 10px; background: #e6e1d5; overflow: hidden; position: relative; display: grid; place-items: center; }
+  .ph img.p { position: absolute; top: 4px; width: 96px; height: 120px; object-fit: cover; object-position: 50% 0; }
+  .ph img.c { width: 60px; height: 60px; }
+  .n { font-weight: 900; font-size: 32px; }
+  .n span { font-weight: 600; font-size: 20px; color: var(--mute); margin-left: 6px; }
+  .bars { margin-top: 8px; display: grid; grid-template-columns: 110px 1fr 54px; gap: 6px 10px; align-items: center; font-size: 17px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--mute); }
+  .bar { height: 16px; border-radius: 8px; background: #e6e1d5; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; }
+  .bar.x i { background: var(--ink); } .bar.r i { background: var(--up); }
+  .v { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 26px; color: var(--ink); text-align: right; }
+  .gap { text-align: right; }
+  .gap .num { font-size: 66px; color: var(--up); }
+  .gap small { display: block; font-weight: 800; font-size: 14px; color: var(--mute); letter-spacing: 1px; text-transform: uppercase; }
+{% endblock %}
+{% block meta %}After GW{{ gw }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:118px">{{ (title_html or "Due a <em>haul</em>")|safe }}</div>
+  <div class="sub">Creating more than they've scored this season: buy before it turns</div>
+  <div class="rows">
+    {% for r in rows %}
+    <div class="row">
+      <div class="ph">{% if r.photo %}<img class="p" src="{{ r.photo }}" alt="">{% else %}<img class="c crest" src="{{ r.crest }}" alt="">{% endif %}</div>
+      <div><div class="n">{{ r.name }}<span>{{ r.team }} · £{{ r.price }} · {{ r.own }}%</span></div>
+        <div class="bars"><span>Expected</span><div class="bar x"><i style="width: {{ r.xw }}%"></i></div><span class="v">{{ r.xgi }}</span>
+          <span>Actual</span><div class="bar r"><i style="width: {{ r.rw }}%"></i></div><span class="v">{{ r.ga }}</span></div></div>
+      <div class="gap"><div class="num">+{{ r.gap }}</div><small>goals + assists owed</small></div>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}

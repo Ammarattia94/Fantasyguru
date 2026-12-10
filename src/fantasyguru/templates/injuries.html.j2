@@ -1,0 +1,33 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .rows { flex: 1; margin: 26px 0 18px; display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; align-items: center; gap: 20px; background: var(--card); border-radius: 18px; padding: 10px 20px 10px 10px; flex: 1; max-height: 170px;
+         box-shadow: 0 3px 0 rgba(18,19,22,.12); border-left: 12px solid var(--down); }
+  .row.d { border-left-color: var(--doubt); }
+  .ph { width: 112px; height: 112px; flex: none; border-radius: 12px; background: #e6e1d5; overflow: hidden; display: grid; place-items: end center; position: relative; }
+  .ph img.p { width: 112px; height: 140px; object-fit: cover; object-position: 50% 0; position: absolute; top: 4px; }
+  .ph img.c { width: 70px; height: 70px; align-self: center; }
+  .who { flex: 1; min-width: 0; }
+  .n { font-weight: 900; font-size: 36px; white-space: nowrap; }
+  .n span { font-weight: 600; font-size: 22px; color: var(--mute); margin-left: 8px; }
+  .news { font-size: 23px; font-weight: 500; margin-top: 4px; line-height: 1.2; max-height: 56px; overflow: hidden; }
+  .st { flex: none; width: 150px; text-align: center; }
+  .st .num { font-size: 66px; color: var(--down); }
+  .row.d .st .num { color: var(--doubt); }
+  .st small { display: block; font-weight: 800; font-size: 17px; letter-spacing: 1px; text-transform: uppercase; color: var(--mute); }
+{% endblock %}
+{% block meta %}Before GW{{ gw }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:118px">{{ (title_html or "Injury <em class=\"down\">news</em>")|safe }}</div>
+  <div class="sub">New flags this week, most-owned first</div>
+  <div class="rows">
+    {% for r in rows %}
+    <div class="row {{ r.cls }}">
+      <div class="ph">{% if r.photo %}<img class="p" src="{{ r.photo }}" alt="">{% else %}<img class="c crest" src="{{ r.crest }}" alt="">{% endif %}</div>
+      <div class="who"><div class="n">{{ r.name }}<span>{{ r.team }} · {{ r.own }}%</span></div><div class="news">{{ r.news }}</div></div>
+      <div class="st"><div class="num">{{ r.chance }}</div><small>{{ r.label }}</small></div>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+{% block source %}Source: official FPL injury news{% endblock %}

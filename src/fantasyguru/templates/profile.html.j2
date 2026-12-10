@@ -1,0 +1,160 @@
+{# Profile picture, 1080x1080. Instagram crops it to a circle and shows it at ~110 px, so: one mark, big, centred, high contrast. #}
+{% macro ball(size, stroke=5) %}<svg width="{{ size }}" height="{{ size }}" viewBox="-50 -50 100 100">
+  <circle r="47" fill="#fffdf4" stroke="#05020c" stroke-width="{{ stroke }}"/>
+  <path d="M0 -15 L14.3 -4.6 L8.8 12.1 H-8.8 L-14.3 -4.6 Z" fill="#05020c"/>
+  <path d="M0 -15 V-33 M14.3 -4.6 L31 -10 M8.8 12.1 L19 27 M-8.8 12.1 L-19 27 M-14.3 -4.6 L-31 -10" stroke="#05020c" stroke-width="4"/>
+  <path d="M-12 -44 L0 -33 L12 -44 M33 -27 L31 -10 L44 -3 M38 25 L19 27 L17 43 M-17 43 L-19 27 L-38 25 M-44 -3 L-31 -10 L-33 -27" fill="none" stroke="#05020c" stroke-width="4"/>
+</svg>{% endmacro %}
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1080px; overflow: hidden; }
+  body { position: relative; background: #0e0820; font-family: "Bangers", Impact, sans-serif; }
+  .abs { position: absolute; }
+  .burst { inset: -300px; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,170,30,.22) 0deg 2.4deg, transparent 2.4deg 8deg); }
+  .glow { inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255,150,20,.55), transparent 62%); }
+  .vig { inset: 0; background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0,0,0,.75) 74%); }
+  .fg { font-size: 330px; line-height: 1; letter-spacing: 6px; color: #fff6e2; -webkit-text-stroke: 10px #05020c;
+        filter: drop-shadow(12px 12px 0 #05020c); }
+  .center { left: 0; right: 0; top: 0; bottom: 0; display: grid; place-items: center; }
+</style></head>
+<body>
+{% if v == "orb" %}
+  <div class="abs burst"></div><div class="abs glow"></div>
+  <div class="abs center"><div style="width:640px;height:640px;border-radius:50%;border:10px solid #05020c;
+       background: radial-gradient(circle at 34% 28%, #fff 0 7%, #ffe27a 17%, #ff9d00 50%, #c43c00 100%);
+       box-shadow: 0 0 70px #ffae00, 0 0 160px rgba(255,140,0,.8), inset -30px -40px 60px rgba(120,20,0,.55); display:grid; place-items:center">
+    <span class="fg" style="color:#05020c; -webkit-text-stroke:0; filter:none; font-size:340px">FG</span></div></div>
+  <div class="abs vig"></div>
+
+{% elif v == "fireball" %}
+  <div class="abs burst"></div><div class="abs glow"></div>
+  {# flames rising off the ball #}
+  <div class="abs" style="left:250px; top:120px; width:580px; height:760px; border-radius:50% 50% 45% 45% / 62% 62% 38% 38%;
+       background: radial-gradient(ellipse at 50% 70%, #fff7c2 0%, #ffb000 30%, rgba(255,70,0,.85) 55%, transparent 72%); filter: blur(10px)"></div>
+  {% for x, h, d in [(300,300,-18),(400,380,-8),(520,430,0),(640,370,9),(740,290,18)] %}
+  <div class="abs" style="left:{{ x - 60 }}px; top:{{ 560 - h }}px; width:120px; height:{{ h }}px; transform: rotate({{ d }}deg); transform-origin: 50% 100%;
+       background: linear-gradient(0deg, #ff7a00, #ffb000 50%, rgba(255,230,120,0)); clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: blur(4px); opacity:.9"></div>
+  {% endfor %}
+  <div class="abs center"><div style="margin-top:110px; filter: drop-shadow(0 0 30px #ffd23a) drop-shadow(0 0 80px #ff7a00)">{{ ball(560, 4) }}</div></div>
+  <div class="abs vig"></div>
+
+{% elif v == "guru" %}
+  <div class="abs burst"></div><div class="abs glow" style="background: radial-gradient(circle at 50% 48%, rgba(255,150,20,.6), transparent 60%)"></div>
+  {# aura flame around the figure #}
+  <div class="abs" style="left:240px; top:110px; width:600px; height:820px; border-radius:50% 50% 46% 46% / 66% 66% 34% 34%;
+       background: radial-gradient(ellipse at 50% 62%, rgba(255,240,180,.9) 0%, rgba(255,176,0,.75) 32%, rgba(255,90,0,.35) 55%, transparent 70%); filter: blur(8px)"></div>
+  <svg class="abs" style="left:0; top:0" width="1080" height="1080" viewBox="0 0 1080 1080">
+    <defs><filter id="rim"><feMorphology operator="dilate" radius="7" in="SourceAlpha" result="d"/><feFlood flood-color="#ffd23a"/><feComposite in2="d" operator="in" result="r"/>
+      <feGaussianBlur in="r" stdDeviation="4" result="rb"/><feMerge><feMergeNode in="rb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#rim)" fill="#0b0618">
+      <circle cx="540" cy="330" r="78"/>
+      <path d="M470 400 Q540 385 610 400 L660 430 Q690 450 692 500 L700 600 Q702 625 680 630 L610 640 Q600 600 590 560 L540 575 L490 560 Q480 600 470 640 L400 630 Q378 625 380 600 L388 500 Q390 450 420 430 Z"/>
+      <path d="M470 640 Q540 610 610 640 L770 700 Q830 722 818 770 Q806 812 740 806 L540 790 L340 806 Q274 812 262 770 Q250 722 310 700 Z"/>
+      <path d="M392 560 Q400 520 450 520 L500 520 Q520 520 520 540 L500 560 Z"/><path d="M688 560 Q680 520 630 520 L580 520 Q560 520 560 540 L580 560 Z"/>
+    </g>
+  </svg>
+  <div class="abs" style="left:450px; top:410px; filter: drop-shadow(0 0 22px #fff3b0) drop-shadow(0 0 60px #ffb000)">{{ ball(180, 4) }}</div>
+  <div class="abs vig"></div>
+
+{% elif v == "comic" %}
+  <div class="abs" style="inset:0; background:#fff1cf"></div>
+  <div class="abs" style="inset:0; background: radial-gradient(#e5202e 4px, transparent 5px) 0 0 / 26px 26px; opacity:.45"></div>
+  <svg class="abs" style="left:40px; top:40px" width="1000" height="1000" viewBox="0 0 100 100">
+    <path d="M50 2 L57 30 L79 9 L68 38 L98 30 L73 50 L100 66 L69 63 L80 93 L56 72 L47 100 L41 71 L16 90 L30 61 L0 64 L27 47 L3 27 L33 34 L24 4 L45 28 Z" fill="#ffd400" stroke="#111014" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div class="abs center"><span class="fg" style="font-size:380px; color:#fff; -webkit-text-stroke:12px #111014; filter: drop-shadow(14px 14px 0 #e5202e) drop-shadow(10px 10px 0 #111014); transform: rotate(-6deg)">FG</span></div>
+  <div class="abs" style="left:690px; top:640px; transform: rotate(18deg); filter: drop-shadow(8px 8px 0 #111014)">{{ ball(170, 5) }}</div>
+
+{% elif v in ("zoom", "zoom_red") %}
+  {# zoomed: the burst runs off the edges and the letters fill Instagram's circle, so it still reads at 110 px #}
+  <div class="abs" style="inset:0; background: {{ '#e5202e' if v == 'zoom_red' else '#1d6be0' }}"></div>
+  <div class="abs" style="inset:0; background: radial-gradient({{ '#ff7a84' if v == 'zoom_red' else '#6ea5ff' }} 6px, transparent 7px) 0 0 / 34px 34px; opacity:.55"></div>
+  <svg class="abs" style="left:-170px; top:-170px" width="1420" height="1420" viewBox="0 0 100 100">
+    <path d="M50 2 L57 30 L79 9 L68 38 L98 30 L73 50 L100 66 L69 63 L80 93 L56 72 L47 100 L41 71 L16 90 L30 61 L0 64 L27 47 L3 27 L33 34 L24 4 L45 28 Z" fill="#ffd400" stroke="#111014" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <div class="abs center"><span class="fg" style="font-size:600px; letter-spacing:10px; padding-right:30px; color:#fff; -webkit-text-stroke:26px #111014; paint-order: stroke fill;
+       filter: drop-shadow(18px 18px 0 #e5202e) drop-shadow(12px 12px 0 #111014); transform: rotate(-6deg)">FG</span></div>
+
+{% elif v in ("band_zoom", "band_zoom_blue") %}
+  {# the headband hero, zoomed: the ball's face fills Instagram's circle; seams stay below the eyes so the face reads at 110 px #}
+  <div class="abs" style="inset:0; background: {{ '#1d6be0' if v == 'band_zoom_blue' else '#fff1cf' }}"></div>
+  <div class="abs" style="inset:0; background: radial-gradient({{ '#6ea5ff' if v == 'band_zoom_blue' else '#e5202e' }} 6px, transparent 7px) 0 0 / 34px 34px; opacity:.5"></div>
+  <svg class="abs" style="left:-190px; top:-170px" width="1460" height="1460" viewBox="0 0 100 100">
+    <path d="M50 2 L57 30 L79 9 L68 38 L98 30 L73 50 L100 66 L69 63 L80 93 L56 72 L47 100 L41 71 L16 90 L30 61 L0 64 L27 47 L3 27 L33 34 L24 4 L45 28 Z" fill="#ffd400" stroke="#111014" stroke-width="1.3" stroke-linejoin="round"/></svg>
+  <svg class="abs" style="left:0; top:0" width="1080" height="1080" viewBox="0 0 1080 1080">
+    <g transform="translate(580 560) scale(1.5)" stroke="#111014" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-200 -112 C -290 -84, -372 -112, -470 -44 L -352 -22 L -440 72 C -336 40, -256 -8, -196 -40 Z" fill="#e5202e" stroke-width="15"/>
+      <path d="M-204 -70 C -270 -40, -330 -30, -400 30 L -310 40 L -350 120 C -290 70, -240 20, -196 -30 Z" fill="#c2101d" stroke-width="15"/>
+      <circle r="230" fill="#fffdf4" stroke-width="17"/>
+      <path d="M0 96 L50 132 L31 190 H-31 L-50 132 Z" fill="#111014" stroke-width="8"/>
+      <path d="M50 132 L128 108 L199 116 M128 108 L150 172 M-50 132 L-128 108 L-199 116 M-128 108 L-150 172 M31 190 L46 224 M-31 190 L-46 224" fill="none" stroke-width="13"/>
+      <path d="M-229 -112 C -120 -156, 120 -156, 229 -112 L 224 -32 C 120 -78, -120 -78, -224 -32 Z" fill="#e5202e" stroke-width="17"/>
+      <circle cx="0" cy="-96" r="31" fill="#ffd400" stroke-width="11"/>
+      <ellipse cx="-96" cy="44" rx="30" ry="39" fill="#111014" stroke="none"/><ellipse cx="96" cy="44" rx="30" ry="39" fill="#111014" stroke="none"/>
+      <circle cx="-86" cy="30" r="11" fill="#fff" stroke="none"/><circle cx="106" cy="30" r="11" fill="#fff" stroke="none"/>
+      <path d="M-158 -22 L -52 12 M158 -22 L 52 12" fill="none" stroke-width="22"/>
+    </g>
+  </svg>
+
+{% elif v == "tactics" %}
+  <div class="abs" style="inset:0; background: radial-gradient(circle at 50% 45%, #1d2b4a, #070b18 72%)"></div>
+  <svg class="abs" style="left:0; top:0; filter: drop-shadow(0 0 8px #3fd8ff) drop-shadow(0 0 22px #1ea7ff)" width="1080" height="1080" viewBox="0 0 1080 1080" fill="none" stroke="#c9f6ff" stroke-width="10" stroke-linecap="round">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#c9f6ff" stroke-width="2"/></marker></defs>
+    <circle cx="540" cy="540" r="300" stroke-opacity=".5"/>
+    <path d="M250 300 L330 380 M330 300 L250 380"/><path d="M760 700 L840 780 M840 700 L760 780"/>
+    <circle cx="300" cy="760" r="42"/><circle cx="800" cy="330" r="42"/>
+    <path d="M300 720 C 330 560, 470 470, 560 420" stroke-dasharray="26 22" marker-end="url(#ah)"/>
+  </svg>
+  <div class="abs center"><span class="fg" style="color:#ffc21a; -webkit-text-stroke:10px #05020c; filter: drop-shadow(10px 10px 0 #05020c) drop-shadow(0 0 40px rgba(255,170,0,.7)); font-size:360px">FG</span></div>
+{% elif v in ("hero", "smash", "headband") %}
+  {# comic world: newsprint, red Ben-Day dots, a yellow action burst #}
+  <div class="abs" style="inset:0; background: {{ '#1d6be0' if v == 'hero' else '#fff1cf' }}"></div>
+  <div class="abs" style="inset:0; background: radial-gradient({{ '#5b95ff' if v == 'hero' else '#e5202e' }} 5px, transparent 6px) 0 0 / 28px 28px; opacity:.5"></div>
+  <svg class="abs" style="left:-40px; top:-40px" width="1160" height="1160" viewBox="0 0 100 100">
+    <path d="M50 2 L57 30 L79 9 L68 38 L98 30 L73 50 L100 66 L69 63 L80 93 L56 72 L47 100 L41 71 L16 90 L30 61 L0 64 L27 47 L3 27 L33 34 L24 4 L45 28 Z"
+          fill="#ffd400" stroke="#111014" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <svg class="abs" style="left:0; top:0" width="1080" height="1080" viewBox="0 0 1080 1080">
+    <defs>
+      <g id="ballface">
+        <circle r="230" fill="#fffdf4" stroke="#111014" stroke-width="18"/>
+        <path d="M0 40 L60 84 L37 154 H-37 L-60 84 Z" fill="#111014"/>
+        <path d="M0 40 V-10 M60 84 L130 60 M37 154 L80 215 M-37 154 L-80 215 M-60 84 L-130 60" stroke="#111014" stroke-width="14"/>
+        <path d="M-200 110 L-130 60 L-150 -20 M200 110 L130 60 L150 -20" fill="none" stroke="#111014" stroke-width="14"/>
+      </g>
+    </defs>
+    {% if v == "hero" %}
+      {# cape streaming behind a ball flying up and to the right #}
+      <path d="M470 520 C 330 560, 200 700, 60 1000 L 300 900 L 260 1060 L 520 860 C 560 760, 600 680, 640 620 Z" fill="#e5202e" stroke="#111014" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M150 860 L 40 900 M190 760 L 70 780 M250 660 L 130 650" stroke="#111014" stroke-width="12" stroke-linecap="round"/>
+      <g transform="translate(600 430) rotate(-14)"><use href="#ballface"/>
+        {# domino mask with eye holes #}
+        <path d="M-245 -60 C -170 -120, -60 -100, 0 -70 C 60 -100, 170 -120, 245 -60 C 230 10, 150 40, 70 20 C 40 10, 20 0, 0 -10 C -20 0, -40 10, -70 20 C -150 40, -230 10, -245 -60 Z"
+              fill="#e5202e" stroke="#111014" stroke-width="16" stroke-linejoin="round"/>
+        <path d="M-175 -45 C -150 -80, -95 -80, -80 -45 C -100 -20, -150 -15, -175 -45 Z" fill="#fff" stroke="#111014" stroke-width="10"/>
+        <path d="M175 -45 C 150 -80, 95 -80, 80 -45 C 100 -20, 150 -15, 175 -45 Z" fill="#fff" stroke="#111014" stroke-width="10"/>
+        <path d="M-300 -70 L -360 -130 M -300 -50 L -380 -60" stroke="#111014" stroke-width="12" stroke-linecap="round"/>
+      </g>
+    {% elif v == "smash" %}
+      {# the panel cracks as the ball bursts out towards you #}
+      <g stroke="#111014" stroke-width="12" stroke-linecap="round" fill="none">
+        <path d="M540 540 L 120 180 M540 540 L 980 150 M540 540 L 1000 760 M540 540 L 160 960 M540 540 L 60 560 M540 540 L 640 1040"/>
+        <path d="M300 340 L 250 420 M800 330 L 860 400 M820 690 L 760 760 M300 790 L 380 820"/>
+      </g>
+      <path d="M180 150 L 260 120 L 240 200 Z M900 900 L 980 930 L 920 980 Z M120 820 L 170 760 L 200 840 Z" fill="#fff" stroke="#111014" stroke-width="10"/>
+      <g transform="translate(540 520) scale(1.18) rotate(8)"><use href="#ballface"/></g>
+      <path d="M140 330 L 40 300 M150 450 L 30 460 M960 380 L 1060 340 M950 520 L 1070 530" stroke="#111014" stroke-width="14" stroke-linecap="round"/>
+    {% else %}
+      {# an anime hero's headband, tails flying, and a determined face #}
+      <path d="M300 380 C 220 420, 120 400, 40 470 L 150 500 L 60 590 C 170 560, 250 520, 330 450 Z" fill="#e5202e" stroke="#111014" stroke-width="16" stroke-linejoin="round"/>
+      <g transform="translate(570 560)"><use href="#ballface"/>
+        <path d="M-232 -110 C -120 -150, 120 -150, 232 -110 L 226 -40 C 120 -80, -120 -80, -226 -40 Z" fill="#e5202e" stroke="#111014" stroke-width="16" stroke-linejoin="round"/>
+        <circle cx="0" cy="-95" r="30" fill="#ffd400" stroke="#111014" stroke-width="10"/>
+        <path d="M-150 -20 L -60 5 M150 -20 L 60 5" stroke="#111014" stroke-width="18" stroke-linecap="round"/>
+        <ellipse cx="-100" cy="30" rx="26" ry="34" fill="#111014"/><ellipse cx="100" cy="30" rx="26" ry="34" fill="#111014"/>
+        <circle cx="-92" cy="20" r="8" fill="#fff"/><circle cx="108" cy="20" r="8" fill="#fff"/>
+      </g>
+    {% endif %}
+  </svg>
+{% endif %}
+</body></html>

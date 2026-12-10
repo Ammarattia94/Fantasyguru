@@ -1,0 +1,131 @@
+{# Fantasy Guru, "guru mode": shonen-anime power-up energy. Night-indigo ground, speed-line burst, gold ki aura on players,
+   comic-ink cards with hard black shadows, brush-comic titles filled with a gold-to-fire gradient. Same layouts as _base. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  :root { --paper: #0e0820; --ink: #fff6e2; --up: #ffc21a; --down: #ff3b4e; --doubt: #3fd8ff; --mute: #b9a8e0; --card: #1d1440; --edge: #05020c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: "Inter Tight", "Segoe UI", Arial, sans-serif; position: relative; }
+  /* the world: a ki burst from the top right, halftone, vignette */
+  .burst { position: absolute; inset: -400px; pointer-events: none;
+           background: repeating-conic-gradient(from 0deg at 72% 38%, rgba(255,170,30,.16) 0deg 2.2deg, transparent 2.2deg 7deg); }
+  .glow { position: absolute; inset: 0; pointer-events: none;
+          background: radial-gradient(620px 520px at 78% 18%, rgba(255,150,20,.42), transparent 70%),
+                      radial-gradient(700px 700px at 0% 100%, rgba(90,60,255,.35), transparent 70%); }
+  .dots { position: absolute; inset: 0; pointer-events: none; opacity: .35;
+          background-image: radial-gradient(rgba(255,214,120,.55) 2px, transparent 2.5px); background-size: 16px 16px;
+          -webkit-mask-image: radial-gradient(520px 520px at 100% 0%, #000, transparent 75%); mask-image: radial-gradient(520px 520px at 100% 0%, #000, transparent 75%); }
+  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%); }
+  .bolt { position: absolute; pointer-events: none; filter: drop-shadow(0 0 8px #3fd8ff) drop-shadow(0 0 22px #3fd8ff); opacity: .9; }
+  .frame { position: absolute; inset: 52px 56px 40px; display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .logo { display: flex; align-items: center; gap: 14px; font-family: "Bangers", Impact, sans-serif; font-size: 50px; letter-spacing: 2px; color: var(--up);
+          filter: drop-shadow(3px 3px 0 var(--edge)); }
+  .logo .mark { width: 56px; height: 56px; border-radius: 50%;
+                background: radial-gradient(circle at 35% 30%, #fff 0 8%, #ffe27a 18%, #ff9d00 52%, #c43c00 100%);
+                box-shadow: 0 0 18px #ffae00, 0 0 46px rgba(255,140,0,.7), inset -6px -8px 12px rgba(120,20,0,.5); border: 3px solid var(--edge); }
+  .meta { font-weight: 900; font-size: 25px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink);
+          background: var(--edge); padding: 6px 14px; transform: skew(-10deg); border: 2px solid var(--up); }
+  .title { font-family: "Bangers", Impact, sans-serif; font-weight: 400; text-transform: uppercase; line-height: .9; font-size: 150px; margin-top: 26px;
+           letter-spacing: 2px; transform: rotate(-2deg); transform-origin: left center;
+           background: linear-gradient(180deg, #fffbe0 0%, #ffd23a 42%, #ff8a00 78%, #e04800 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+           -webkit-text-stroke: 3px var(--edge); filter: drop-shadow(7px 7px 0 var(--edge)) drop-shadow(0 0 26px rgba(255,150,0,.45)); }
+  .title em { font-style: normal; background: linear-gradient(180deg, #f2fdff 0%, #7fe9ff 40%, #1ea7ff 80%, #0a62e0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .title em.down { background: linear-gradient(180deg, #fff0f0 0%, #ff8a8a 35%, #ff2d45 72%, #a3001a 100%); -webkit-background-clip: text; background-clip: text; }
+  .sub { font-size: 28px; font-weight: 700; color: var(--mute); margin-top: 14px; }
+  .num { font-family: "Bangers", Impact, sans-serif; font-weight: 400; line-height: .9; letter-spacing: 1px; }
+  .crest { object-fit: contain; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+  .chip { display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px; padding: 5px 9px; border-radius: 6px; min-width: 64px; border: 2px solid var(--edge); }
+  .fdr1, .fdr2 { background: var(--up); color: var(--edge); }
+  .fdr3 { background: #4a3d7a; color: var(--ink); }
+  .fdr4 { background: var(--down); color: #fff; }
+  .fdr5 { background: #8a0018; color: #fff; }
+  .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; padding-top: 18px;
+            border-top: 3px solid var(--up); font-weight: 700; font-size: 22px; color: var(--mute); }
+  .footer b { color: var(--up); font-family: "Bangers", Impact, sans-serif; font-weight: 400; font-size: 36px; letter-spacing: 2px; }
+  {% block style %}{% endblock %}
+</style>
+<style>
+  /* guru overrides of the shared layouts: comic ink panels, gold ki aura on every player */
+  .row, .g, .box, .f, .fl, .chipbox { background: linear-gradient(180deg, #261a52, var(--card)) !important; border: 3px solid var(--edge);
+                                      box-shadow: 6px 6px 0 var(--edge), inset 0 1px 0 rgba(255,255,255,.08) !important; }
+  .row, .f, .fl { border-left: 8px solid var(--up); }
+  .row.down, .col.down .row { border-left-color: var(--down); }
+  .row.d { border-left-color: var(--doubt) !important; }
+  .box.dark { background: radial-gradient(circle at 70% 30%, #ff9d00, #b33a00 70%) !important; }
+  .box.dark .num { color: #fff7d6 !important; filter: drop-shadow(4px 4px 0 var(--edge)); }
+  .box.dark .l, .box.dark .s { color: #fff7d6 !important; }
+  .box .num, .gap .num, .stat .num, .row .num, .p .num, .pct, .rk, .sc, .time, .pts, .total .num { font-family: "Bangers", Impact, sans-serif !important; font-weight: 400 !important; letter-spacing: 1px; }
+  .stat .num, .gap .num, .row .p .num, .box .num { color: var(--up); filter: drop-shadow(3px 3px 0 var(--edge)); }
+  .row.down .stat .num, .fl .num, .down .p .num { color: var(--down) !important; }
+  .sc { background: var(--up) !important; color: var(--edge) !important; border: 3px solid var(--edge); box-shadow: 4px 4px 0 var(--edge); transform: skew(-8deg); }
+  /* text-shadow (not filter) so the small caption inside a heading stays crisp */
+  .sec, .col h3 { font-family: "Bangers", Impact, sans-serif !important; font-weight: 400 !important; letter-spacing: 2px; text-shadow: 3px 3px 0 var(--edge); }
+  .sec small { text-shadow: none; letter-spacing: 0; }
+  .ret dd .bp { color: var(--edge) !important; border: 2px solid var(--edge); }
+  .sec.up, .col.up h3 { color: var(--up) !important; }
+  .ph { background: radial-gradient(circle at 50% 60%, #ffcf3a 0%, #ff8a00 38%, #3a1d7a 75%) !important; border: 3px solid var(--edge); }
+  .ph img.p, .pl .ph img.p { filter: drop-shadow(0 0 4px #fff3b0) drop-shadow(0 0 12px #ffb000); }
+  .hero .p { filter: drop-shadow(0 0 6px #fff3b0) drop-shadow(0 0 22px #ffb000) drop-shadow(0 0 60px #ff7a00) drop-shadow(-12px 8px 0 var(--edge)) !important; }
+  .hero::before { content: ""; position: absolute; right: -80px; bottom: -40px; width: 620px; height: 620px; border-radius: 50%;
+                  background: radial-gradient(circle, rgba(255,210,60,.55), rgba(255,120,0,.25) 45%, transparent 70%); }
+  .hero .band .k { background: var(--up) !important; color: var(--edge) !important; transform: skew(-10deg); border: 3px solid var(--edge); }
+  .hero .band .n { font-family: "Bangers", Impact, sans-serif !important; font-weight: 400 !important; font-size: 150px !important; letter-spacing: 2px; color: var(--ink);
+                   filter: drop-shadow(6px 6px 0 var(--edge)); }
+  .hero .band .num { color: var(--up) !important; }
+  .pitch { background: radial-gradient(circle at 50% 45%, #3b2580, #160c35 75%) !important; border: 4px solid var(--edge); box-shadow: 8px 8px 0 var(--edge); }
+  .pitch svg.lines { stroke: rgba(255,194,26,.45); }
+  .pl .n { background: var(--edge) !important; border: 2px solid var(--up); }
+  .pl .pts { background: var(--up) !important; color: var(--edge) !important; }
+  .pl.star .pts { background: #fff !important; box-shadow: 0 0 18px #fff, 0 0 40px #ffb000; }
+  .pl .ph { border-radius: 50% !important; }
+  .bar { background: #2e2160 !important; border: 2px solid var(--edge); }
+  .bar.x i { background: var(--doubt) !important; box-shadow: 0 0 12px var(--doubt); }
+  .bar.r i, .bar.up i, .up .bar i { background: linear-gradient(90deg, #ff8a00, #ffd23a) !important; box-shadow: 0 0 14px #ffb000; }
+  .bar.down i { background: linear-gradient(90deg, #a3001a, #ff3b4e) !important; box-shadow: 0 0 14px #ff3b4e; }
+  .bar b { background: #fff !important; }
+  .pct.up { color: var(--up) !important; } .pct.down { color: var(--down) !important; }
+  .cards i { background: #ffd23a !important; border: 2px solid var(--edge); }
+  .cards i.next { background: transparent !important; border: 3px dashed var(--down); box-shadow: 0 0 10px var(--down); }
+  .n, .name, .t { color: var(--ink); }
+  .day { color: var(--up) !important; font-family: "Bangers", Impact, sans-serif; font-weight: 400 !important; font-size: 30px !important; letter-spacing: 3px !important; }
+  .key { color: var(--mute) !important; }
+  .chipbox { color: var(--ink) !important; }
+  .chipbox .l { opacity: .85 !important; color: var(--mute); }
+  .rest { position: relative; z-index: 2; }
+  .day { font-size: 24px !important; margin-top: 2px !important; }
+  .list { gap: 8px !important; }
+</style>
+<style>{% block theme_style %}{% endblock %}</style>
+</head>
+<body>
+<div class="burst"></div><div class="glow"></div><div class="dots"></div>
+<svg class="bolt" style="right:28px; top:150px" width="90" height="190" viewBox="0 0 90 190"><path d="M52 0 L10 96 H42 L22 190 L84 70 H50 L72 0 Z" fill="#c9f6ff" stroke="#3fd8ff" stroke-width="4"/></svg>
+<svg class="bolt" style="left:-14px; bottom:190px; transform: rotate(18deg); opacity:.55" width="60" height="130" viewBox="0 0 90 190"><path d="M52 0 L10 96 H42 L22 190 L84 70 H50 L72 0 Z" fill="#c9f6ff" stroke="#3fd8ff" stroke-width="4"/></svg>
+{% block deco %}{% endblock %}
+<div class="vig"></div>
+<div class="frame">
+  <div class="top">
+    <div class="logo">{% block mark %}<span class="mark"></span>{% endblock %}{{ brand.name }}</div>
+    <div class="meta">{% block meta %}{% endblock %}</div>
+  </div>
+  {% block content %}{% endblock %}
+  <div class="footer"><span>{% block source %}Data: official FPL API{% endblock %}</span><b>{{ brand.handle }}</b></div>
+</div>
+<script>
+  window.fitText = () => {
+    document.querySelectorAll("[data-fit]").forEach(el => {
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const min = parseFloat(el.dataset.fit) || 20;
+      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && size > min) { size -= 1; el.style.fontSize = size + "px"; }
+    });
+  };
+</script>
+</body>
+</html>

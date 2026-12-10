@@ -1,0 +1,30 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .list { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .day { font-weight: 900; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: var(--mute); margin-top: 8px; }
+  .f { display: grid; grid-template-columns: 110px 1fr 1fr; align-items: center; gap: 18px; background: var(--card); border-radius: 14px; padding: 7px 18px;
+       box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .time { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 40px; }
+  .side { display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 30px; text-transform: uppercase; }
+  .side img { width: 44px; height: 44px; }
+  .side .chip { margin-left: 6px; min-width: 42px; font-size: 20px; }
+  .side.a { flex-direction: row-reverse; }
+  .side.a .chip { margin-left: 0; margin-right: 6px; }
+  .key { margin: 14px 0 12px; display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 20px; color: var(--mute); }
+{% endblock %}
+{% block meta %}Deadline {{ deadline }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:104px">{{ (title_html or "GW" ~ gw ~ " <em>fixtures</em>")|safe }}</div>
+  <div class="sub">Cairo time · the number is how hard the match is for that team</div>
+  <div class="list">
+    {% for d in days %}<div class="day">{{ d.label }}</div>
+      {% for f in d.games %}
+      <div class="f"><div class="time">{{ f.time }}</div>
+        <div class="side"><img class="crest" src="{{ f.h_crest }}" alt="">{{ f.h }}<span class="chip fdr{{ f.h_fdr }}">{{ f.h_fdr }}</span></div>
+        <div class="side a"><img class="crest" src="{{ f.a_crest }}" alt="">{{ f.a }}<span class="chip fdr{{ f.a_fdr }}">{{ f.a_fdr }}</span></div>
+      </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+  <div class="key">Difficulty <span class="chip fdr2">1–2 easy</span><span class="chip fdr3">3</span><span class="chip fdr4">4–5 hard</span></div>
+{% endblock %}

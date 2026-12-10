@@ -1,0 +1,87 @@
+"""One-time GitHub setup for Fantasy Guru: saves your Instagram token as repo secrets, turns on Pages and starts a test run.
+
+Run:  python scripts\\setup_github.py   (needs: pip install -r requirements-dev.txt)
+
+Your token is typed (pasted) into this window only. It is encrypted with the repo's
+public key and sent straight to GitHub; nothing is written to disk.
+"""
+from __future__ import annotations
+
+import base64
+import getpass
+import subprocess
+import sys
+
+import httpx
+from nacl import encoding, public
+
+OWNER, REPO = "Ammarattia94", "fantasyguru"
+API = f"https://api.github.com/repos/{OWNER}/{REPO}"
+
+def ask(label: str) -> str:
+    while True:
+        value = getpass.getpass(f"  {label}: ").strip()
+        if value:
+            return value
+        print("    (empty, try again)")
+
+
+def instagram_user(token: str) -> tuple[str, str]:
+    r = httpx.get("https://graph.instagram.com/me", params={"fields": "user_id,username", "access_token": token})
+    if r.status_code != 200:
+        sys.exit(f"Instagram rejected that token: {r.text[:200]}")
+    data = r.json()
+    return str(data["user_id"]), data.get("username", "")
+
+
+def github_token() -> str:
+    """Reuse the GitHub login that git already has on this PC."""
+    query = f"protocol=https\nhost=github.com\nusername={OWNER}\n\n"
+    out = subprocess.run(["git", "credential", "fill"], input=query, capture_output=True, text=True, check=True).stdout
+    for line in out.splitlines():
+        if line.startswith("password="):
+            return line.split("=", 1)[1]
+    sys.exit("Could not find a GitHub login on this PC.")
+
+
+def main() -> None:
+    gh = httpx.Client(
+        headers={"Authorization": f"Bearer {github_token()}", "Accept": "application/vnd.github+json",
+                 "X-GitHub-Api-Version": "2022-11-28"},
+        timeout=30,
+    )
+
+    key = gh.get(f"{API}/actions/secrets/public-key")
+    key.raise_for_status()
+    box = public.SealedBox(public.PublicKey(key.json()["key"].encode(), encoding.Base64Encoder()))
+
+    print("\nPaste the token of the Fantasy Guru Instagram account and press Enter (nothing shows while you paste, that's normal).\n")
+    ig_token = ask("Instagram token (starts with IGAA)")
+    ig_id, username = instagram_user(ig_token)
+    print(f"    Instagram OK: @{username}")
+
+    values = {"IG_ACCESS_TOKEN": ig_token, "IG_USER_ID": ig_id}
+    for name, value in values.items():
+        enc = base64.b64encode(box.encrypt(value.encode())).decode()
+        r = gh.put(f"{API}/actions/secrets/{name}", json={"encrypted_value": enc, "key_id": key.json()["key_id"]})
+        r.raise_for_status()
+        print(f"    saved {name}")
+
+    r = gh.post(f"{API}/pages", json={"build_type": "workflow"})
+    if r.status_code in (201, 409):  # 409 = already on
+        print("\nGitHub Pages: on")
+    else:
+        print(f"\nGitHub Pages: could not turn on automatically ({r.status_code}). "
+              "Do it in Settings > Pages > Source: GitHub Actions.")
+
+    r = gh.post(f"{API}/actions/workflows/post.yml/dispatches",
+                json={"ref": "main", "inputs": {"kind": "buy_sell", "dry_run": "true"}})
+    if r.status_code == 204:
+        print("Test run started (dry run, nothing is posted).")
+    else:
+        print(f"Could not start the test run ({r.status_code}).")
+    print(f"\nWatch it here: https://github.com/{OWNER}/{REPO}/actions\n")
+
+
+if __name__ == "__main__":
+    main()

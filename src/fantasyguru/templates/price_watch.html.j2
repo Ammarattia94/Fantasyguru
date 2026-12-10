@@ -1,0 +1,30 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .sec { margin-top: 20px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 50px; text-transform: uppercase; }
+  .sec.up { color: var(--up); } .sec.down { color: var(--down); }
+  .row { display: grid; grid-template-columns: 48px 230px 1fr 110px; align-items: center; gap: 16px; margin-top: 8px; padding: 3px 20px 3px 10px; }
+  .row img { width: 48px; height: 48px; }
+  .n { font-weight: 900; font-size: 28px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .n small { display: block; font-weight: 600; font-size: 18px; color: var(--mute); }
+  .bar { height: 30px; background: #ddd8cc; border-radius: 15px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px; }
+  .up .bar i, .bar.up i { background: var(--up); } .bar.down i { background: var(--down); }
+  .bar b { position: absolute; right: 0; top: -4px; bottom: -4px; width: 4px; background: var(--ink); }
+  .pct { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 44px; text-align: right; }
+  .pct.up { color: var(--up); } .pct.down { color: var(--down); }
+{% endblock %}
+{% block meta %}Tonight · {{ when }}{% endblock %}
+{% block content %}
+  <div class="title" style="font-size:104px">{{ (title_html or "Price<br><em>watch</em>")|safe }}</div>
+  <div class="sub">How close each player is to a change tonight (100% = changes)</div>
+  {% for side, label, rows in [("up", "▲ Closest to rising", ups), ("down", "▼ Closest to falling", downs)] %}
+  <div class="sec {{ side }}">{{ label }}</div>
+  {% for r in rows %}
+  <div class="row"><img class="crest" src="{{ r.crest }}" alt="">
+    <div class="n">{{ r.name }}<small>£{{ r.price }} · {{ r.own }}% owned</small></div>
+    <div class="bar {{ side }}"><i style="width: {{ [r.pct, 100]|min }}%"></i><b></b></div>
+    <div class="pct {{ side }}">{{ r.pct|int }}%</div></div>
+  {% endfor %}
+  {% endfor %}
+{% endblock %}
+{% block source %}FPL's own transfer meter · it can drop if buying stops{% endblock %}

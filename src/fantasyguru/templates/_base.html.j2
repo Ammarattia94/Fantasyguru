@@ -1,0 +1,60 @@
+{# Fantasy Guru house style: paper ground, graph grid, ink type, green = up / good, red = down / bad, amber = doubt. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  :root { --paper: #efebe1; --ink: #121316; --up: #00b25a; --down: #e23b3b; --doubt: #f0a000; --mute: #6d6a63; --card: #ffffff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: "Inter Tight", "Segoe UI", Arial, sans-serif; position: relative; }
+  .grid { position: absolute; inset: 0; pointer-events: none;
+          background-image: linear-gradient(rgba(18,19,22,.06) 2px, transparent 2px), linear-gradient(90deg, rgba(18,19,22,.06) 2px, transparent 2px);
+          background-size: 54px 54px; }
+  .frame { position: absolute; inset: 52px 56px 40px; display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .logo { display: flex; align-items: center; gap: 14px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 40px; letter-spacing: 1px; text-transform: uppercase; }
+  .logo .mark { width: 54px; height: 54px; background: var(--up); color: #fff; border-radius: 12px; display: grid; place-items: center; font-size: 34px; letter-spacing: 0; }
+  .meta { font-weight: 800; font-size: 26px; letter-spacing: 3px; text-transform: uppercase; color: var(--mute); }
+  .title { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; text-transform: uppercase; line-height: .86; font-size: 138px; margin-top: 34px; letter-spacing: -1px; }
+  .title em { font-style: normal; color: var(--up); }
+  .title em.down { color: var(--down); }
+  .sub { font-size: 30px; font-weight: 600; color: var(--mute); margin-top: 12px; }
+  .num { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; line-height: .9; }
+  .crest { object-fit: contain; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px; letter-spacing: .5px;
+          padding: 5px 9px; border-radius: 7px; min-width: 64px; }
+  .fdr1, .fdr2 { background: var(--up); color: #fff; }
+  .fdr3 { background: #d9d4c7; color: var(--ink); }
+  .fdr4 { background: var(--down); color: #fff; }
+  .fdr5 { background: #8f1d1d; color: #fff; }
+  .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; padding-top: 18px;
+            border-top: 3px solid var(--ink); font-weight: 700; font-size: 22px; color: var(--mute); }
+  .footer b { color: var(--ink); font-weight: 900; font-size: 26px; }
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="frame">
+  <div class="top">
+    <div class="logo"><span class="mark">FG</span>{{ brand.name }}</div>
+    <div class="meta">{% block meta %}{% endblock %}</div>
+  </div>
+  {% block content %}{% endblock %}
+  <div class="footer"><span>{% block source %}Data: official FPL API{% endblock %}</span><b>{{ brand.handle }}</b></div>
+</div>
+<script>
+  window.fitText = () => {
+    document.querySelectorAll("[data-fit]").forEach(el => {
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const min = parseFloat(el.dataset.fit) || 20;
+      while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && size > min) { size -= 1; el.style.fontSize = size + "px"; }
+    });
+  };
+</script>
+</body>
+</html>

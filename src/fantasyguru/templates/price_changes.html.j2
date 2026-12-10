@@ -1,0 +1,33 @@
+{% extends base|default("_base.html.j2") %}
+{% block style %}
+  .cols { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .col h3 { display: flex; align-items: center; gap: 12px; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 900; font-size: 54px; text-transform: uppercase; }
+  .col.up h3 { color: var(--up); } .col.down h3 { color: var(--down); }
+  .row { display: flex; align-items: center; gap: 16px; background: var(--card); border-radius: 16px; padding: 12px 18px; margin-top: 11px;
+         box-shadow: 0 3px 0 rgba(18,19,22,.12); }
+  .row img { width: 54px; height: 54px; flex: none; }
+  .row .who { flex: 1; min-width: 0; }
+  .row .n { font-weight: 900; font-size: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .m { font-weight: 600; font-size: 20px; color: var(--mute); }
+  .row .p { text-align: right; }
+  .row .p .num { font-size: 50px; }
+  .row .p small { display: block; font-weight: 800; font-size: 19px; }
+  .up .p small { color: var(--up); } .down .p small { color: var(--down); }
+  .none { margin-top: 18px; font-size: 26px; color: var(--mute); font-weight: 600; }
+{% endblock %}
+{% block meta %}GW{{ gw }} · {{ when }}{% endblock %}
+{% block content %}
+  <div class="title">{{ (title_html or "Price<br><em>changes</em>")|safe }}</div>
+  <div class="sub">Who moved since the gameweek started</div>
+  <div class="cols">
+    {% for side, label, rows in [("up", "▲ Risers", risers), ("down", "▼ Fallers", fallers)] %}
+    <div class="col {{ side }}"><h3>{{ label }}</h3>
+      {% for r in rows %}
+      <div class="row"><img class="crest" src="{{ r.crest }}" alt="">
+        <div class="who"><div class="n">{{ r.name }}</div><div class="m">{{ r.pos }} · {{ r.own }}% owned</div></div>
+        <div class="p"><div class="num">£{{ r.price }}</div><small>{{ r.change }}</small></div></div>
+      {% else %}<div class="none">No changes</div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}
