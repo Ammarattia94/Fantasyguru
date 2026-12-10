@@ -5,6 +5,7 @@
   "due_a_haul:14": "2026-12-10T17:17:24Z",
   "fixtures:15": "2026-12-10T11:39:54Z",
   "fixtures:manual:2026-12-10T11:56:16Z": "2026-12-10T11:57:28Z",
+  "gk_picks:15": "2026-12-10T19:58:05Z",
   "history:15": "2026-12-10T19:03:25Z",
   "injuries:2026-12-10": "2026-12-10T11:37:50Z",
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
@@ -86,6 +87,14 @@
    "permalink": "https://www.instagram.com/p/Dgx3CxJl6eQ/",
    "summary": "Old enemies: Calvert-Lewin v LIV",
    "theme": "fireball"
+  },
+  {
+   "at": "2026-12-10T19:58:05Z",
+   "kind": "gk_picks",
+   "media_id": "17999934954065338",
+   "permalink": "https://www.instagram.com/p/Dgx9T5lmv9D/",
+   "summary": "Best goalkeepers: Tzolakis",
+   "theme": "guru"
   }
  ],
  "prices": {
