@@ -56,6 +56,14 @@
    "summary": "Suspension watch: 14 players",
    "theme": "comic"
   },
+  "18101969177678410": {
+   "at": "2026-12-11T19:05:21Z",
+   "comments": 0,
+   "kind": "price_watch",
+   "likes": 0,
+   "summary": "Price watch",
+   "theme": "comic"
+  },
   "18107809529382081": {
    "at": "2026-12-10T12:04:55Z",
    "comments": 0,
@@ -112,6 +120,14 @@
    "summary": "Buy / sell",
    "theme": "comic"
   },
+  "18163739263576813": {
+   "at": "2026-12-11T18:02:22Z",
+   "comments": 0,
+   "kind": "versus",
+   "likes": 0,
+   "summary": "Cherki v Szoboszlai",
+   "theme": "tactics"
+  },
   "18396823453225855": {
    "at": "2026-12-10T11:55:14Z",
    "comments": 0,
@@ -137,5 +153,5 @@
    "theme": "fireball"
   }
  },
- "updated": "2026-12-11T16:40:59Z"
+ "updated": "2026-12-11T19:34:32Z"
 }
