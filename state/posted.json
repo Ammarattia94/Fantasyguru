@@ -1,6 +1,7 @@
 {
  "done": {
   "buy_sell:2026-12-10": "2026-12-10T16:04:31Z",
+  "buy_sell:2026-12-11": "2026-12-11T16:03:16Z",
   "clean_sheets:15": "2026-12-11T07:03:29Z",
   "dgw_alert:15": "2026-12-10T19:01:47Z",
   "due_a_haul:14": "2026-12-10T17:17:24Z",
@@ -177,6 +178,14 @@
    "permalink": "https://www.instagram.com/p/Dgz9DwFDPku/",
    "summary": "Press room: 4 updates",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-11T16:03:16Z",
+   "kind": "buy_sell",
+   "media_id": "18124021084997103",
+   "permalink": "https://www.instagram.com/p/Dg0HOW1Dlgj/",
+   "summary": "Buy / sell",
+   "theme": "guru"
   }
  ],
  "prices": {
@@ -865,11 +874,11 @@
   "most_points:2023/24:15-427-480"
  ],
  "recent_calls": [
-  411,
-  346,
-  366,
-  115,
-  124,
-  165
+  453,
+  87,
+  109,
+  166,
+  40,
+  399
  ]
 }
