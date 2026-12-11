@@ -1,6 +1,7 @@
 {
  "done": {
   "buy_sell:2026-12-10": "2026-12-10T16:04:31Z",
+  "clean_sheets:15": "2026-12-11T07:03:29Z",
   "dgw_alert:15": "2026-12-10T19:01:47Z",
   "due_a_haul:14": "2026-12-10T17:17:24Z",
   "fixtures:15": "2026-12-10T11:39:54Z",
@@ -123,6 +124,14 @@
    "permalink": "https://www.instagram.com/p/DgyKXkFDDAv/",
    "summary": "Penalty takers: 6 players",
    "theme": "guru"
+  },
+  {
+   "at": "2026-12-11T07:03:29Z",
+   "kind": "clean_sheets",
+   "media_id": "18133652740844233",
+   "permalink": "https://www.instagram.com/p/DgzJc1OlMM4/",
+   "summary": "Clean sheet watch: Spurs",
+   "theme": "stadium"
   }
  ],
  "prices": {
