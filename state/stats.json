@@ -44,7 +44,7 @@
    "at": "2026-12-11T07:03:29Z",
    "comments": 0,
    "kind": "clean_sheets",
-   "likes": 0,
+   "likes": 1,
    "summary": "Clean sheet watch: Spurs",
    "theme": "stadium"
   },
@@ -84,7 +84,7 @@
    "at": "2026-12-11T07:57:35Z",
    "comments": 0,
    "kind": "price_changes",
-   "likes": 0,
+   "likes": 2,
    "summary": "Price changes: 0 up, 2 down",
    "theme": "comic"
   },
@@ -97,5 +97,5 @@
    "theme": "fireball"
   }
  },
- "updated": "2026-12-11T07:57:54Z"
+ "updated": "2026-12-11T10:51:15Z"
 }
