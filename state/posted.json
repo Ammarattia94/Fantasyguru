@@ -23,7 +23,8 @@
   "set_pieces:2026-12-10": "2026-12-10T21:52:20Z",
   "suspension:15": "2026-12-11T13:04:16Z",
   "team_of_week:14": "2026-12-10T12:04:55Z",
-  "versus:2026-12-10": "2026-12-10T20:57:46Z"
+  "versus:2026-12-10": "2026-12-10T20:57:46Z",
+  "versus:2026-12-11": "2026-12-11T18:02:22Z"
  },
  "injuries_seen": "2026-12-11T07:30:06.365141Z",
  "posts": [
@@ -186,6 +187,14 @@
    "permalink": "https://www.instagram.com/p/Dg0HOW1Dlgj/",
    "summary": "Buy / sell",
    "theme": "guru"
+  },
+  {
+   "at": "2026-12-11T18:02:22Z",
+   "kind": "versus",
+   "media_id": "18163739263576813",
+   "permalink": "https://www.instagram.com/p/Dg0U2EBjGdA/",
+   "summary": "Cherki v Szoboszlai",
+   "theme": "tactics"
   }
  ],
  "prices": {
