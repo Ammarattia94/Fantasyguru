@@ -16,6 +16,7 @@
   "press:2026-12-11": "2026-12-11T14:34:24Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
   "price_changes:2026-12-11": "2026-12-11T07:57:35Z",
+  "price_watch:2026-12-11": "2026-12-11T19:05:21Z",
   "quiz:2026-12-10": "2026-12-10T20:03:37Z",
   "quiz:2026-12-11": "2026-12-11T12:04:21Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
@@ -195,6 +196,14 @@
    "permalink": "https://www.instagram.com/p/Dg0U2EBjGdA/",
    "summary": "Cherki v Szoboszlai",
    "theme": "tactics"
+  },
+  {
+   "at": "2026-12-11T19:05:21Z",
+   "kind": "price_watch",
+   "media_id": "18101969177678410",
+   "permalink": "https://www.instagram.com/p/Dg0cESnEX5C/",
+   "summary": "Price watch",
+   "theme": "comic"
   }
  ],
  "prices": {
