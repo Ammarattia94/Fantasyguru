@@ -12,6 +12,7 @@
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
   "press:2026-12-10": "2026-12-10T19:01:47Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
+  "price_changes:2026-12-11": "2026-12-11T07:57:35Z",
   "quiz:2026-12-10": "2026-12-10T20:03:37Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
@@ -132,6 +133,14 @@
    "permalink": "https://www.instagram.com/p/DgzJc1OlMM4/",
    "summary": "Clean sheet watch: Spurs",
    "theme": "stadium"
+  },
+  {
+   "at": "2026-12-11T07:57:35Z",
+   "kind": "price_changes",
+   "media_id": "18407088028202408",
+   "permalink": "https://www.instagram.com/p/DgzPoRwIbGa/",
+   "summary": "Price changes: 0 up, 2 down",
+   "theme": "comic"
   }
  ],
  "prices": {
@@ -185,7 +194,7 @@
   "141": 50,
   "142": 52,
   "143": 55,
-  "144": 48,
+  "144": 47,
   "145": 50,
   "146": 45,
   "147": 43,
@@ -250,7 +259,7 @@
   "20": 52,
   "200": 58,
   "201": 52,
-  "202": 49,
+  "202": 48,
   "203": 47,
   "204": 43,
   "205": 45,
