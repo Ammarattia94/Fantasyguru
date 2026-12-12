@@ -60,7 +60,7 @@
    "at": "2026-12-11T19:05:21Z",
    "comments": 0,
    "kind": "price_watch",
-   "likes": 0,
+   "likes": 2,
    "summary": "Price watch",
    "theme": "comic"
   },
@@ -84,7 +84,7 @@
    "at": "2026-12-11T16:03:16Z",
    "comments": 0,
    "kind": "buy_sell",
-   "likes": 1,
+   "likes": 3,
    "summary": "Buy / sell",
    "theme": "guru"
   },
@@ -124,7 +124,7 @@
    "at": "2026-12-11T18:02:22Z",
    "comments": 0,
    "kind": "versus",
-   "likes": 0,
+   "likes": 1,
    "summary": "Cherki v Szoboszlai",
    "theme": "tactics"
   },
@@ -153,5 +153,5 @@
    "theme": "fireball"
   }
  },
- "updated": "2026-12-11T19:34:32Z"
+ "updated": "2026-12-12T11:02:44Z"
 }
