@@ -27,6 +27,13 @@ jobs:
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
     steps:
+      # Queue the next watcher first thing: it waits behind this run (concurrency group) and takes over the
+      # moment this one ends, crashes or times out. GitHub's own timer then never has to fire again; on
+      # 12 Dec 2026 it fired nothing for 7 hours. The hourly schedule above stays only as a backup.
+      - name: Queue the next watcher behind this one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml -R "$GITHUB_REPOSITORY" --ref "${{ github.ref_name }}" || true
       - name: Instagram set up?
         id: ready
         run: |
@@ -71,12 +78,3 @@ jobs:
               sleep 180
             fi
           done
-
-      # Hand over before this run ends: start the next watcher now, so posting never depends on GitHub's
-      # hourly timer firing (on 12 Dec 2026 it fired nothing for 7 hours and the page went silent).
-      # The new run waits in the queue until this one has finished (concurrency group "watcher").
-      - name: Start the next watcher
-        if: always() && steps.ready.outputs.ok == 'true'
-        run: |
-          for i in 1 2 3; do gh workflow run watch.yml --ref "${{ github.ref_name }}" && exit 0; sleep 20; done
-          echo "::error::could not start the next watcher"; exit 1
