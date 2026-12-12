@@ -2,6 +2,7 @@
  "done": {
   "buy_sell:2026-12-10": "2026-12-10T16:04:31Z",
   "buy_sell:2026-12-11": "2026-12-11T16:03:16Z",
+  "captain:15": "2026-12-12T11:20:07Z",
   "clean_sheets:15": "2026-12-11T07:03:29Z",
   "deadline:15": "2026-12-12T11:17:32Z",
   "dgw_alert:15": "2026-12-10T19:01:47Z",
@@ -213,6 +214,14 @@
    "permalink": "https://www.instagram.com/p/Dg2LTi2jKwr/",
    "summary": "GW15 deadline reminder",
    "theme": "fireball"
+  },
+  {
+   "at": "2026-12-12T11:20:07Z",
+   "kind": "captain",
+   "media_id": "18656363350011166",
+   "permalink": "https://www.instagram.com/p/Dg2LmmujLXH/",
+   "summary": "Captain: Wirtz",
+   "theme": "guru"
   }
  ],
  "prices": {
