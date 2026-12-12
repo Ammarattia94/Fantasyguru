@@ -194,7 +194,8 @@ def cmd_publish(args) -> int:
 
 
 def cmd_stats(args) -> int:
-    """Likes and comments of the last two weeks' posts -> state/stats.json (read by the dashboard)."""
+    """Followers and post numbers -> state/stats.json and state/growth.json (read by the dashboard). See igstats.py."""
+    from . import igstats
     from .config import STATE_PATH
     from .instagram import Instagram
 
@@ -202,29 +203,7 @@ def cmd_stats(args) -> int:
         print("::notice::Instagram secrets are not set yet.")
         return 0
     ig = Instagram(os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"], os.environ.get("IG_API_VERSION", ""))
-    path = STATE_PATH.with_name("stats.json")
-    try:
-        old = json.loads(path.read_text(encoding="utf-8")).get("posts", {})
-    except (FileNotFoundError, ValueError):
-        old = {}
-    now = datetime.now(timezone.utc)
-    posts, failed = {}, 0
-    for p in st.load().get("posts") or []:
-        mid = str(p.get("media_id") or "")
-        if not mid or now - datetime.fromisoformat(p["at"].replace("Z", "+00:00")) > timedelta(days=14):
-            continue
-        row = {"kind": p["kind"], "at": p["at"], "theme": p.get("theme", ""), "summary": p.get("summary", "")}
-        try:
-            row.update(ig.media_stats(mid))
-        except Exception as exc:                    # a deleted post, or Instagram is busy: keep the last numbers we had
-            failed += 1
-            log.warning("stats for %s (%s) failed: %s", p["kind"], mid, exc)
-            if mid not in old:
-                continue
-            row = {**old[mid], "gone": True}
-        posts[mid] = row
-    path.write_text(json.dumps({"updated": stamp(now), "posts": posts}, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"stats for {len(posts)} posts ({failed} could not be read)")
+    print(igstats.collect(ig, st.load().get("posts") or [], STATE_PATH.parent, tz=load_config()["display"]["timezone"]))
     return 0
 
 

@@ -1,7 +1,9 @@
 name: Post stats
 
-# Every three hours: reads the likes and comments of the last two weeks' posts from Instagram and saves them
-# in state/stats.json, where the dashboard picks them up. It only reads; it never posts.
+# Every three hours: reads followers (state/growth.json, one row a day) and the numbers of the last two weeks'
+# posts (state/stats.json) from Instagram, where the dashboard picks them up. It only reads; it never posts.
+# Posting comes first: it shares Instagram's hourly limit, so it waits for a post run in progress and stops
+# at the first limit answer (src/fantasyguru/igstats.py).
 
 on:
   schedule:
@@ -10,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: stats
@@ -18,8 +21,20 @@ concurrency:
 jobs:
   stats:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
+      - name: Wait while a post is going out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 10); do
+            busy=$(gh run list -R "$GITHUB_REPOSITORY" --workflow post.yml --limit 20 --json status \
+                     --jq '[.[] | select(.status != "completed")] | length' || echo 0)
+            [ "$busy" = "0" ] && exit 0
+            sleep 60
+          done
+          echo "::notice::a post run is still going; reading anyway"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -30,7 +45,7 @@ jobs:
 
       - run: pip install -r requirements-check.txt || { sleep 15; pip install -r requirements-check.txt; }
 
-      - name: Read likes and comments
+      - name: Read followers and post numbers
         env:
           PYTHONPATH: src
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -42,7 +57,7 @@ jobs:
         run: |
           git config user.name "fantasyguru-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/stats.json
-          git commit -m "stats: likes and comments" || exit 0
+          git add state/stats.json $(ls state/growth.json 2>/dev/null)
+          git commit -m "stats: followers and post numbers" || exit 0
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
-          echo "::warning::could not save state/stats.json this time"
+          echo "::warning::could not save the stats this time"
