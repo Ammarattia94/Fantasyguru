@@ -71,3 +71,12 @@ jobs:
               sleep 180
             fi
           done
+
+      # Hand over before this run ends: start the next watcher now, so posting never depends on GitHub's
+      # hourly timer firing (on 12 Dec 2026 it fired nothing for 7 hours and the page went silent).
+      # The new run waits in the queue until this one has finished (concurrency group "watcher").
+      - name: Start the next watcher
+        if: always() && steps.ready.outputs.ok == 'true'
+        run: |
+          for i in 1 2 3; do gh workflow run watch.yml --ref "${{ github.ref_name }}" && exit 0; sleep 20; done
+          echo "::error::could not start the next watcher"; exit 1
