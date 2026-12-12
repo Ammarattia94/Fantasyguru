@@ -1,0 +1,67 @@
+name: Dashboard report
+
+# Sends the status report of all three pages on Telegram at 09:00, 14:00 and 21:00 Cairo time.
+# The code is the dashboard project's (Ammarattia94/agents-dashboard, dashboard.py: REPORTS holds the times). It runs
+# here only because this repo already has the Telegram bot's details. It reads from GitHub and sends one message;
+# it never posts to Instagram and changes nothing in this repo.
+# Like "Watch for posts" it stays running (about 5h45m per run) and keeps time itself, because GitHub's schedule is
+# late or skipped; the hourly schedule only has to restart it, and a new run waits while one is running.
+# Started by hand it sends one report right away (untick "Send a report now" to restart the clock instead).
+
+on:
+  schedule:
+    - cron: "49 * * * *"
+  workflow_dispatch:
+    inputs:
+      now:
+        description: "Send a report now"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  clock:
+    if: ${{ !inputs.now }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    concurrency:
+      group: dashboard-report
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Ammarattia94/agents-dashboard
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pyyaml tzdata
+      - name: Send the report at each report time
+        run: python dashboard.py --watch 345 --reports
+        env:
+          PYTHONUNBUFFERED: "1"
+          DASH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+  now:
+    if: ${{ inputs.now }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Ammarattia94/agents-dashboard
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pyyaml tzdata
+      - name: Send a report now
+        run: python dashboard.py --telegram
+        env:
+          PYTHONUNBUFFERED: "1"
+          DASH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
