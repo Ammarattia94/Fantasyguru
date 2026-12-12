@@ -29,6 +29,7 @@
   "quiz:2026-12-12": "2026-12-12T12:20:01Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
+  "roundup:2026-12-12T15:00:00Z": "2026-12-12T17:05:38Z",
   "set_pieces:2026-12-10": "2026-12-10T21:52:20Z",
   "suspension:15": "2026-12-11T13:04:16Z",
   "team_of_week:14": "2026-12-10T12:04:55Z",
@@ -260,6 +261,14 @@
    "permalink": "https://www.instagram.com/p/Dg2hks-DLYb/",
    "summary": "Press room: 4 updates",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-12T17:05:38Z",
+   "kind": "roundup",
+   "media_id": "18670054360057445",
+   "permalink": "https://www.instagram.com/p/Dg2zJUCjPr2/",
+   "summary": "Round-up Sat 17:00: 3 matches",
+   "theme": "stadium"
   }
  ],
  "prices": {
