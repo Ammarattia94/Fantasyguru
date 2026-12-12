@@ -141,3 +141,36 @@ def test_post_stats_come_from_instagram_and_insights_are_optional():
 
     ig = Instagram("1", "EAAtoken", client=httpx.Client(transport=httpx.MockTransport(handler)))
     assert ig.media_stats("9") == {"likes": 12, "comments": 3}
+
+
+def test_no_buying_advice_while_a_gameweek_is_being_played():
+    now = datetime(2026, 12, 12, 16, 30, tzinfo=timezone.utc)       # Saturday 18:30 in Cairo, after the 15:30 deadline
+    cfg = {"display": {"timezone": "Africa/Cairo"}, "schedule": {**SCH, "daily": {"versus": "18:00"}, "hold_while_live": ["buy_sell", "versus"]}}
+    state = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z"}
+    fpl = FakeFPL(deadline="2026-12-19T13:30:00Z")
+    fpl.bootstrap = {"events": [{"id": 15, "is_current": True, "deadline_time": "2026-12-12T13:30:00Z"}]}
+    fpl.fixtures = [{"event": 15, "kickoff_time": "2026-12-12T15:00:00Z", "finished": False, "finished_provisional": False},
+                    {"event": 15, "kickoff_time": "2026-12-14T20:00:00Z", "finished": False, "finished_provisional": False}]
+    kinds = [k for k, _, _ in schedule.due(cfg, state, fpl, now)]
+    assert "buy_sell" not in kinds and "versus" not in kinds and "price_changes" in kinds
+    for g in fpl.fixtures:                                            # every match over: the advice comes back
+        g["finished_provisional"] = True
+    kinds = [k for k, _, _ in schedule.due(cfg, state, fpl, now)]
+    assert "buy_sell" in kinds and "versus" in kinds
+
+
+def test_the_advice_of_the_week_follows_the_deadline_and_waits_for_the_matches():
+    cfg = {"display": {"timezone": "Africa/Cairo"},
+           "schedule": {**SCH, "buy_sell": None, "gameweek": {"buy_sell": "D-1 19:00", "versus": "D-2 20:00"}}}
+    state = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z"}
+    fpl = FakeFPL(deadline="2026-12-19T11:00:00Z")                     # Saturday 13:00 Cairo
+    fpl.bootstrap = {"events": [{"id": 15, "is_current": True, "deadline_time": "2026-12-12T13:30:00Z"}]}
+    fpl.fixtures = [{"event": 15, "kickoff_time": "2026-12-14T20:00:00Z", "finished": True, "finished_provisional": True}]
+    kinds = lambda now: [k for k, _, _ in schedule.due(cfg, state, fpl, now)]  # noqa: E731
+    assert "versus" not in kinds(datetime(2026, 12, 17, 17, 59, tzinfo=timezone.utc))   # Thursday 19:59
+    assert "versus" in kinds(datetime(2026, 12, 17, 18, 0, tzinfo=timezone.utc))        # Thursday 20:00
+    assert "buy_sell" in kinds(datetime(2026, 12, 18, 17, 0, tzinfo=timezone.utc))      # Friday 19:00
+    assert "buy_sell" not in kinds(datetime(2026, 12, 19, 11, 1, tzinfo=timezone.utc))  # deadline passed: dropped
+    fpl.fixtures[0].update(finished=False, finished_provisional=False)                  # matches still going on
+    assert "buy_sell" not in kinds(datetime(2026, 12, 18, 17, 0, tzinfo=timezone.utc))
+    assert schedule.gameweek_slot("2026-12-29T18:00:00Z", "D 09:00", schedule.ZoneInfo("Africa/Cairo")).isoformat() == "2026-12-29T09:00:00+02:00"

@@ -23,10 +23,15 @@ theme: [comic, guru, fireball, stadium, tactics]
 
 # When each post goes out. A run every 10 minutes posts at most one thing: the first one due.
 schedule:
-  price_changes: "09:30"        # daily: last night's price risers and fallers
+  # The week follows the FPL gameweek, not the calendar (12 Dec 2026). Three phases:
+  #   1. gameweek over (FPL has checked the scores): review, team of the week, due a haul
+  #   2. before the next deadline: the advice of the week (schedule.gameweek), counted back from the deadline,
+  #      at the evening hours when most people are on Instagram; then fixtures, captain and the final reminder
+  #   3. matches being played: round-ups after each kick-off slot; no advice on whom to buy (hold_while_live)
+  # Every day, whatever the phase: price changes (prices move every night), injuries and team news when there are new ones.
+  price_changes: "09:30"        # daily: last night's price risers and fallers (FPL moves prices around 03:30 Cairo)
   injuries: "13:00"             # daily, only when there are new injury / suspension flags
-  buy_sell: "18:00"             # daily
-  price_watch: "21:00"          # daily: closest to rising / falling tonight
+  price_watch: "21:00"          # daily: closest to rising / falling tonight (not while a gameweek is being played)
   fixtures_hours_before: 72     # next gameweek's fixtures, this many hours before the deadline...
   fixtures_after: "12:00"       # ...and not before this time of day
   suspension_hours_before: 30   # players one yellow card from a ban
@@ -40,8 +45,28 @@ schedule:
   # ---- spacing: at least this long between two posts, and nothing at night (match round-ups, the captain
   #      post and the deadline reminder are exempt), and a limit per day ----
   min_gap_minutes: 50
-  max_posts_per_day: 0        # 0 = no daily limit
-  quiet_hours: ["00:30", "09:00"]
+  max_posts_per_day: 8        # at most this many a day; match round-ups, captain and reminder still go out past it. In a
+                              # short week the advice that does not fit waits for the next day, and is dropped at the deadline
+  quiet_hours: ["23:30", "09:00"]   # round-ups, captain and reminder still go out at night
+  # Advice on whom to buy or pick is no use while a gameweek is being played (from its deadline until its last
+  # match is over): these are skipped then. The posts under "gameweek" below always wait for the matches to end.
+  hold_while_live: [price_watch, versus, budget, differential, set_pieces, fixture_runs, hot, template_xi, scout_xi,
+                    gk_picks, def_picks, mid_picks, fwd_picks, player_of_day, buy_sell]
+
+  # Once per gameweek, counted back from the deadline: "D-2 20:00" = two days before the deadline's day, at 20:00
+  # Cairo time. With a Saturday deadline: D-5 = Monday ... D-1 = Friday. In a short week (a Tuesday deadline right
+  # after a weekend gameweek) a post whose time fell during the matches goes out as soon as they are over, one
+  # every 50 minutes, most important first; what does not fit before the deadline is dropped.
+  gameweek_stop_hours: 6      # no advice from this many hours before the deadline: captain picks and the reminder take over
+  gameweek:
+    fixture_runs: "D-5 19:00"   # kindest and hardest next five matches: the first look ahead
+    budget: "D-4 19:00"         # £5.5m or less
+    differential: "D-3 19:00"   # under 5% owned
+    set_pieces: "D-2 13:00"     # penalty takers
+    versus: "D-2 20:00"         # two similar players side by side: who do you pick?
+    buy_sell: "D-1 19:00"       # the transfer post: who to buy, who to sell, the evening before the deadline
+    # hot: "D-3 13:00"            # best form
+    # template_xi: "D-1 13:00"    # the most-owned XI
 
   # Lines starting with # are switched off (10 Dec 2026: they repeated other posts or were weak). Remove the # to bring one back.
   daily:                        # every day at this time
@@ -49,15 +74,7 @@ schedule:
     # player_of_day: "15:00"      # a player in form, big photo
     press: "16:30"              # official team news club by club (only when there is fresh news)
     quiz: "14:00"               # Reel: a quiz question about an old FPL season, with a countdown and the answer
-    versus: "20:00"             # two similar players side by side: who do you pick?
-  weekly:                       # once a week
-    # hot: "Mon 12:00"            # best form
-    budget: "Tue 12:00"         # £5.5m or less
-    differential: "Wed 12:00"   # under 5% owned
-    set_pieces: "Thu 12:00"     # penalty takers
-    # template_xi: "Fri 12:00"    # the most-owned XI
-    # bonus_magnets: "Sat 10:00"  # most bonus points
-    fixture_runs: "Sun 12:00"   # kindest and hardest next five matches
+  weekly: {}                    # once a week on a fixed weekday ("Mon 12:00"): none now, the "gameweek" list above follows the deadline
   before_deadline:              # hours before the gameweek deadline
     dgw_alert: 96               # only when a double or blank gameweek is coming
     history: 60                 # "old enemies": record against this week's opponent

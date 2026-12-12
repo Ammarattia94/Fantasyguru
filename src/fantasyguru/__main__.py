@@ -169,6 +169,12 @@ def cmd_publish(args) -> int:
         sch = cfg["schedule"]
         if manifest["kind"] in {"price_changes", "buy_sell", "price_watch", "injuries", *(sch.get("daily") or {}), *(sch.get("weekly") or {})}:
             done[f"{manifest['kind']}:{datetime.now(ZoneInfo(cfg['display']['timezone'])).date().isoformat()}"] = stamp()
+        if manifest["kind"] in (sch.get("gameweek") or {}):  # a once-per-gameweek post: this gameweek's one is done
+            try:
+                from .data import FPL
+                done[f"{manifest['kind']}:{FPL.load().next_event['id']}"] = stamp()
+            except Exception as exc:
+                log.warning("could not mark the gameweek post as done: %s", exc)
     st.apply(state, {**manifest.get("state_update", {}), "done": done})
     # a short history of real posts (skipped ones are only in "done"), for the dashboard
     state["posts"] = (state.get("posts") or [])[-199:] + [{"kind": manifest["kind"], "summary": manifest["summary"], "theme": manifest.get("theme", ""),

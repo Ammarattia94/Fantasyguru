@@ -33,8 +33,11 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
     after = lambda key: local.time() >= _hhmm(sch[key])  # noqa: E731
     items: list[tuple[str, str, dict]] = []
 
+    # while a gameweek is being played, advice on whom to buy is no use to anyone: those posts wait for the next day
+    held = set(sch.get("hold_while_live") or []) if gameweek_live(fpl, now) else set()  # the daily ones, e.g. price watch
+
     def add(kind: str, key: str, **args) -> None:
-        if key not in done:
+        if key not in done and kind not in held:
             items.append((kind, key, args))
 
     # kickoff-slot round-ups: every match in the slot has finished (provisionally)
@@ -49,27 +52,38 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
             add("roundup", f"roundup:{ko}", kickoff=ko)
 
     nxt = fpl.next_event
+    live = gameweek_live(fpl, now)
     if nxt and nxt.get("deadline_time"):
         to_deadline = parse_time(nxt["deadline_time"]) - now
         gw = nxt["id"]
         if timedelta(0) < to_deadline <= timedelta(hours=float(sch["captain_hours_before"])):
             add("captain", f"captain:{gw}")
-        if timedelta(0) < to_deadline <= timedelta(hours=float(sch["fixtures_hours_before"])) and after("fixtures_after"):
+        before = lambda kind, hours: timedelta(0) < to_deadline <= timedelta(hours=float(hours)) and (kind == "deadline" or not live)  # noqa: E731
+        # everything about the next gameweek waits while the current one is being played (only the final reminder does not)
+        if before("fixtures", sch["fixtures_hours_before"]) and after("fixtures_after"):
             add("fixtures", f"fixtures:{gw}")
-        if timedelta(0) < to_deadline <= timedelta(hours=float(sch["suspension_hours_before"])) and after("suspension_after"):
+        if before("suspension", sch["suspension_hours_before"]) and after("suspension_after"):
             add("suspension", f"suspension:{gw}")
         # more gameweek posts: schedule.before_deadline = {kind: hours before the deadline}
         for kind, hours in (sch.get("before_deadline") or {}).items():
-            if timedelta(0) < to_deadline <= timedelta(hours=float(hours)):
+            if before(kind, hours):
                 add(kind, f"{kind}:{gw}")
+        # the advice of the week, once per gameweek: schedule.gameweek = {kind: "D-2 20:00"}, i.e. two days before the
+        # deadline's day at 20:00. A post whose time came during the previous gameweek waits until that one is over;
+        # in the last hours before the deadline the captain and reminder posts take over and what is left is dropped.
+        stop = timedelta(hours=float(sch.get("gameweek_stop_hours", 6)))
+        if not live and to_deadline > stop:
+            for kind, at in (sch.get("gameweek") or {}).items():
+                if now >= gameweek_slot(nxt["deadline_time"], at, tz):
+                    add(kind, f"{kind}:{gw}")
 
     if after("injuries") and _new_flags(state, fpl, now):
         add("injuries", f"injuries:{today}")
     if after("price_changes"):
         add("price_changes", f"price_changes:{today}")
-    if after("buy_sell"):
+    if sch.get("buy_sell") and after("buy_sell"):
         add("buy_sell", f"buy_sell:{today}")
-    if after("price_watch"):
+    if sch.get("price_watch") and after("price_watch"):
         add("price_watch", f"price_watch:{today}")
     # more daily posts: schedule.daily = {kind: "HH:MM"}; once a week: schedule.weekly = {kind: "Mon HH:MM"}
     for kind, at in (sch.get("daily") or {}).items():
@@ -81,8 +95,10 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
             add(kind, f"{kind}:{today}")
 
     # after a gameweek: once FPL has finished checking its data, and only for a recent gameweek
+    # ...and only until the next deadline: once the next gameweek has started they are old news
     last = fpl.last_finished
-    if last and last.get("data_checked") and parse_time(last["deadline_time"]) >= now - timedelta(days=10):
+    if last and last.get("data_checked") and parse_time(last["deadline_time"]) >= now - timedelta(days=10) \
+            and (not nxt or nxt["id"] == last["id"] + 1):
         gw = last["id"]
         for kind in ("review", "team_of_week", "due_a_haul"):
             if after(kind):
@@ -108,6 +124,21 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
     if gap and last and now - parse_time(last) < timedelta(minutes=gap):
         return [it for it in items if it[0] in URGENT]
     return items
+
+
+def gameweek_slot(deadline: str, spec: str, tz: ZoneInfo) -> datetime:
+    """ "D-2 20:00": two days before the day of the deadline, at 20:00 local time ("D 09:00": the deadline's own day)."""
+    day, at = spec.split()
+    date = parse_time(deadline).astimezone(tz).date() + timedelta(days=int(day[1:] or 0))  # "D-2" -> -2 days
+    return datetime.combine(date, _hhmm(at), tz)
+
+
+def gameweek_live(fpl: FPL, now: datetime) -> bool:
+    """From the deadline of the current gameweek until all its matches are over."""
+    cur = next((e for e in (getattr(fpl, "bootstrap", None) or {}).get("events", []) if e.get("is_current")), None)
+    if not cur or not cur.get("deadline_time") or parse_time(cur["deadline_time"]) > now:
+        return False
+    return any(not (g.get("finished_provisional") or g.get("finished")) for g in fpl.fixtures if g.get("event") == cur["id"])
 
 
 def _in_window(t: time, start: time, end: time) -> bool:
