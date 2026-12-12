@@ -159,6 +159,60 @@ def test_no_buying_advice_while_a_gameweek_is_being_played():
     assert "buy_sell" in kinds and "versus" in kinds
 
 
+def test_team_news_goes_out_before_the_deadline_never_after():
+    # GW15 on 12 Dec 2026: deadline 15:30 Cairo; press was due at 16:30 and went out an hour after the deadline
+    cfg = {"display": {"timezone": "Africa/Cairo"},
+           "schedule": {**SCH, "daily": {"press": "16:30", "quiz": "14:00"}, "hold_while_live": ["press"], "deadline_day_early": {"press": 3}}}
+    state = {"done": {}, "injuries_seen": "2099-01-01T00:00:00Z"}
+    fpl = FakeFPL(deadline="2026-12-12T13:30:00Z")
+    fpl.bootstrap = {"events": [{"id": 14, "is_current": True, "deadline_time": "2026-12-05T13:30:00Z"}]}
+    fpl.fixtures = [{"event": 14, "kickoff_time": "2026-12-08T20:00:00Z", "finished": True, "finished_provisional": True}]
+    kinds = lambda now: [k for k, _, _ in schedule.due(cfg, state, fpl, now)]  # noqa: E731
+    assert "press" not in kinds(datetime(2026, 12, 12, 10, 29, tzinfo=timezone.utc))   # 12:29 Cairo
+    assert "press" in kinds(datetime(2026, 12, 12, 10, 30, tzinfo=timezone.utc))       # 12:30 = deadline - 3 h
+    assert "quiz" in kinds(datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc))         # other daily posts keep their time
+    # the deadline passed but FPL still shows GW15 as next: no press
+    assert "press" not in kinds(datetime(2026, 12, 12, 14, 30, tzinfo=timezone.utc))
+    # FPL moved on: GW15 is being played, GW16 is next week -> press waits for the matches
+    fpl.next_event = {"id": 16, "deadline_time": "2026-12-19T11:00:00Z"}
+    fpl.bootstrap = {"events": [{"id": 15, "is_current": True, "deadline_time": "2026-12-12T13:30:00Z"}]}
+    fpl.fixtures = [{"event": 15, "kickoff_time": "2026-12-12T15:00:00Z", "finished": False, "finished_provisional": False}]
+    assert "press" not in kinds(datetime(2026, 12, 12, 14, 30, tzinfo=timezone.utc))
+    # a normal day with no deadline and no matches: 16:30 as before
+    fpl.fixtures[0].update(finished=True, finished_provisional=True)
+    assert "press" not in kinds(datetime(2026, 12, 15, 14, 29, tzinfo=timezone.utc))
+    assert "press" in kinds(datetime(2026, 12, 15, 14, 30, tzinfo=timezone.utc))
+
+
+def test_an_fpl_hiccup_is_tried_again_and_does_not_fail_the_check(monkeypatch, capsys):
+    import httpx
+    from fantasyguru import __main__ as cli, data
+
+    calls = []
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        return httpx.Response(403 if len(calls) < 3 else 200, json={"ok": 1}, request=httpx.Request("GET", url))
+    monkeypatch.setattr(data.httpx, "get", fake_get)
+    monkeypatch.setattr(data.time, "sleep", lambda s: None)
+    assert data.get("bootstrap-static/") == {"ok": 1} and len(calls) == 3       # two refusals, then an answer
+
+    monkeypatch.setattr(data.httpx, "get", lambda url, **kw: httpx.Response(403, request=httpx.Request("GET", url)))
+    with pytest.raises(httpx.HTTPStatusError):
+        data.get("bootstrap-static/")
+    monkeypatch.setattr(data.httpx, "get", lambda url, **kw: httpx.Response(404, request=httpx.Request("GET", url)))
+    with pytest.raises(httpx.HTTPStatusError):                                    # a real "not found" is not tried again
+        data.get("element-summary/1/")
+
+    monkeypatch.setattr(cli, "has_instagram", lambda: True)
+    monkeypatch.setattr(data.FPL, "load", classmethod(lambda cls: data.get("bootstrap-static/")))
+    monkeypatch.setattr(data.httpx, "get", lambda url, **kw: httpx.Response(403, request=httpx.Request("GET", url)))
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    import argparse
+    assert cli.cmd_check(argparse.Namespace(dry_run=False, kind="")) == 0
+    assert "run=false" in capsys.readouterr().out
+
+
 def test_the_advice_of_the_week_follows_the_deadline_and_waits_for_the_matches():
     cfg = {"display": {"timezone": "Africa/Cairo"},
            "schedule": {**SCH, "buy_sell": None, "gameweek": {"buy_sell": "D-1 19:00", "versus": "D-2 20:00"}}}

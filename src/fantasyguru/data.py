@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -24,10 +25,26 @@ BADGE = "https://resources.premierleague.com/premierleague/badges/100/t{code}.pn
 POS = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
 
 
+RETRY_STATUS = {403, 429, 500, 502, 503, 504}   # FPL's firewall and its "the game is being updated" moments pass
+RETRY_WAITS = (5, 15, 30)                       # seconds between the four tries
+
+
 def get(path: str, timeout: float = 30.0):
-    r = httpx.get(f"{API}/{path}", timeout=timeout, headers={"User-Agent": USER_AGENT})
-    r.raise_for_status()
-    return r.json()
+    """GET one FPL API path. A refusal (403 on 10 Dec 2026), a rate limit, a server error or a timeout is tried again
+    three times before it is raised: one hiccup should not fail a run."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            r = httpx.get(f"{API}/{path}", timeout=timeout, headers={"User-Agent": USER_AGENT})
+            if r.status_code not in RETRY_STATUS:
+                r.raise_for_status()
+                return r.json()
+            problem: Exception = httpx.HTTPStatusError(f"{r.status_code} from FPL for {path}", request=r.request, response=r)
+        except httpx.TransportError as exc:
+            problem = exc
+        if wait is None:
+            raise problem
+        log.warning("FPL %s: %s; trying again in %ss", path, problem, wait)
+        time.sleep(wait)
 
 
 def parse_time(ts: str | None) -> datetime | None:

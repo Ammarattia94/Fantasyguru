@@ -50,8 +50,12 @@ schedule:
   quiet_hours: ["23:30", "09:00"]   # round-ups, captain and reminder still go out at night
   # Advice on whom to buy or pick is no use while a gameweek is being played (from its deadline until its last
   # match is over): these are skipped then. The posts under "gameweek" below always wait for the matches to end.
+  # Team news (press) waits too: on 12 Dec 2026 it went out an hour after the deadline, telling people to check their team.
   hold_while_live: [price_watch, versus, budget, differential, set_pieces, fixture_runs, hot, template_xi, scout_xi,
-                    gk_picks, def_picks, mid_picks, fwd_picks, player_of_day, buy_sell]
+                    gk_picks, def_picks, mid_picks, fwd_picks, player_of_day, buy_sell, press]
+  # On the deadline's own day these daily posts go out this many hours before the deadline when their usual time is
+  # later: press at 16:30 becomes 12:30 with a 15:30 deadline, while managers can still act on the news.
+  deadline_day_early: {press: 3}
 
   # Once per gameweek, counted back from the deadline: "D-2 20:00" = two days before the deadline's day, at 20:00
   # Cairo time. With a Saturday deadline: D-5 = Monday ... D-1 = Friday. In a short week (a Tuesday deadline right

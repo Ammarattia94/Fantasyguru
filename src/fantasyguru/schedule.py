@@ -86,8 +86,17 @@ def due(cfg: dict, state: dict, fpl: FPL, now: datetime | None = None) -> list[t
     if sch.get("price_watch") and after("price_watch"):
         add("price_watch", f"price_watch:{today}")
     # more daily posts: schedule.daily = {kind: "HH:MM"}; once a week: schedule.weekly = {kind: "Mon HH:MM"}
+    # schedule.deadline_day_early = {kind: hours}: on the deadline's own day that daily post goes out this many hours
+    # before the deadline when its usual time is later (team news is no use once the deadline has passed)
+    early = sch.get("deadline_day_early") or {}
+    deadline = parse_time(nxt["deadline_time"]).astimezone(tz) if nxt and nxt.get("deadline_time") else None
     for kind, at in (sch.get("daily") or {}).items():
-        if local.time() >= _hhmm(at):
+        at_time = _hhmm(at)
+        if kind in early and deadline and deadline.date() == local.date():
+            if now >= deadline:
+                continue                    # the deadline has passed and FPL has not moved on to the next gameweek yet
+            at_time = min(at_time, (deadline - timedelta(hours=float(early[kind]))).time())
+        if local.time() >= at_time:
             add(kind, f"{kind}:{today}")
     for kind, spec in (sch.get("weekly") or {}).items():
         day, at = spec.split()

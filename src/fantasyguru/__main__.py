@@ -43,6 +43,8 @@ def has_instagram() -> bool:
 
 
 def cmd_check(args) -> int:
+    import httpx
+
     from .data import FPL
     from .schedule import due
 
@@ -51,7 +53,13 @@ def cmd_check(args) -> int:
         output(run=False, kind="")
         return 0
     cfg, state = load_config(), st.load()
-    items = due(cfg, state, FPL.load())
+    try:
+        fpl = FPL.load()
+    except httpx.HTTPError as exc:                  # FPL still refusing after the retries: the next check (3 minutes) tries again
+        print(f"::notice::FPL is not answering ({exc}); the next check will try again.")
+        output(run=False, kind="")
+        return 0
+    items = due(cfg, state, fpl)
     if args.kind:
         items = [it for it in items if it[0] == args.kind] or [(args.kind, f"{args.kind}:manual:{stamp()}", {})]
     for kind, key, _ in items:
