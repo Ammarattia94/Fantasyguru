@@ -3,6 +3,7 @@
   "buy_sell:2026-12-10": "2026-12-10T16:04:31Z",
   "buy_sell:2026-12-11": "2026-12-11T16:03:16Z",
   "clean_sheets:15": "2026-12-11T07:03:29Z",
+  "deadline:15": "2026-12-12T11:17:32Z",
   "dgw_alert:15": "2026-12-10T19:01:47Z",
   "due_a_haul:14": "2026-12-10T17:17:24Z",
   "fixtures:15": "2026-12-10T11:39:54Z",
@@ -204,6 +205,14 @@
    "permalink": "https://www.instagram.com/p/Dg0cESnEX5C/",
    "summary": "Price watch",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-12T11:17:32Z",
+   "kind": "deadline",
+   "media_id": "18219402967364495",
+   "permalink": "https://www.instagram.com/p/Dg2LTi2jKwr/",
+   "summary": "GW15 deadline reminder",
+   "theme": "fireball"
   }
  ],
  "prices": {
