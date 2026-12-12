@@ -13,7 +13,9 @@
   "history:15": "2026-12-10T19:03:25Z",
   "injuries:2026-12-10": "2026-12-10T11:37:50Z",
   "injuries:2026-12-11": "2026-12-11T11:02:59Z",
+  "injuries:2026-12-12": "2026-12-12T11:22:50Z",
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
+  "injuries:manual:2026-12-12T11:21:42Z": "2026-12-12T11:22:50Z",
   "press:2026-12-10": "2026-12-10T19:01:47Z",
   "press:2026-12-11": "2026-12-11T14:34:24Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
@@ -29,7 +31,7 @@
   "versus:2026-12-10": "2026-12-10T20:57:46Z",
   "versus:2026-12-11": "2026-12-11T18:02:22Z"
  },
- "injuries_seen": "2026-12-11T07:30:06.365141Z",
+ "injuries_seen": "2026-12-11T15:00:06.525441Z",
  "posts": [
   {
    "at": "2026-12-10T11:37:50Z",
@@ -222,6 +224,14 @@
    "permalink": "https://www.instagram.com/p/Dg2LmmujLXH/",
    "summary": "Captain: Wirtz",
    "theme": "guru"
+  },
+  {
+   "at": "2026-12-12T11:22:51Z",
+   "kind": "injuries",
+   "media_id": "18155630554476925",
+   "permalink": "https://www.instagram.com/p/Dg2L7oKDt_9/",
+   "summary": "Injury news: 5 players",
+   "theme": "comic"
   }
  ],
  "prices": {
