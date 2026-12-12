@@ -5,7 +5,7 @@ name: Dashboard report
 # here only because this repo already has the Telegram bot's details. It reads from GitHub and sends one message;
 # it never posts to Instagram and changes nothing in this repo.
 # Like "Watch for posts" it stays running (about 5h45m per run) and keeps time itself, because GitHub's schedule is
-# late or skipped; the hourly schedule only has to restart it, and a new run waits while one is running.
+# late or skipped. Each run queues the next one as soon as it starts; the hourly schedule is only a backup.
 # Started by hand it sends one report right away (untick "Send a report now" to restart the clock instead).
 
 on:
@@ -20,7 +20,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   clock:
@@ -31,6 +31,12 @@ jobs:
       group: dashboard-report
       cancel-in-progress: false
     steps:
+      # Queue the next run first thing: it waits behind this one and takes over the moment this one ends, crashes or
+      # times out. On 12 Dec 2026 GitHub's hourly timer did not restart it for 6+ hours: the 09:00 and 14:00 reports were lost.
+      - name: Queue the next run behind this one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dashboard-report.yml -R "$GITHUB_REPOSITORY" --ref "${{ github.ref_name }}" -f now=false || true
       - uses: actions/checkout@v4
         with:
           repository: Ammarattia94/agents-dashboard
