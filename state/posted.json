@@ -25,6 +25,7 @@
   "price_watch:2026-12-11": "2026-12-11T19:05:21Z",
   "quiz:2026-12-10": "2026-12-10T20:03:37Z",
   "quiz:2026-12-11": "2026-12-11T12:04:21Z",
+  "quiz:2026-12-12": "2026-12-12T12:20:01Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
   "set_pieces:2026-12-10": "2026-12-10T21:52:20Z",
@@ -242,6 +243,14 @@
    "permalink": "https://www.instagram.com/p/Dg2MLBvDluj/",
    "summary": "Price changes: 3 up, 6 down",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-12T12:20:01Z",
+   "kind": "quiz",
+   "media_id": "17938998123144956",
+   "permalink": "https://www.instagram.com/reel/Dg2Sb89ByMx/",
+   "summary": "Quiz Reel: What did Rogers cost at the start of 2025/26?",
+   "theme": "popart reel"
   }
  ],
  "prices": {
@@ -927,7 +936,8 @@
  },
  "quiz_seen": [
   "most_goals:2025/26:79-154-249",
-  "most_points:2023/24:15-427-480"
+  "most_points:2023/24:15-427-480",
+  "price:2025/26:40"
  ],
  "recent_calls": [
   453,
