@@ -27,11 +27,17 @@ jobs:
           python -u - <<'PY'
           from agency_gate import approve,Hold,Path
           frame=Path('/tmp/result.jpg')
-          assert approve('sports','Home 2-1 Away   ',[frame])=='Home 2-1 Away'
+          assert approve('synthetic','Home 2-1 Away   ',[frame])=='Home 2-1 Away'
           try:
               approve('hakam','Answer: Messi',[frame])
           except Hold:
               print("Spoiler held")
           else:
               raise AssertionError()
+          try:
+              approve('synthetic','Final score HOME 8-4 AWAY',[frame])
+          except Hold:
+              print("Mismatched score held")
+          else:
+              raise AssertionError("Mismatch missed")
           PY
