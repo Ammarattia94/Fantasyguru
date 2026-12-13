@@ -24,6 +24,7 @@ jobs:
           PYTHONPATH: src
         run: |
           ffmpeg -v error -f lavfi -i color=c=navy:s=600x600 -vf "drawtext=text='HOME  2 - 1  AWAY':fontcolor=white:fontsize=44:x=80:y=280" -frames:v 1 /tmp/result.jpg
+          ffmpeg -v error -loop 1 -i /tmp/result.jpg -t 4 -pix_fmt yuv420p /tmp/clip.mp4
           python -u - <<'PY'
           from agency_gate import approve,Hold,Path
           frame=Path('/tmp/result.jpg')
@@ -40,4 +41,5 @@ jobs:
               print("Mismatched score held")
           else:
               raise AssertionError("Mismatch missed")
+          assert approve("youtube","Home 2-1 Away",[Path("/tmp/clip.mp4")],"Match highlights")
           PY

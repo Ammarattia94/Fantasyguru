@@ -97,6 +97,12 @@ def cmd_build(args) -> int:
     items = due(cfg, state, fpl, now)
     if args.kind:
         items = [it for it in items if it[0] == args.kind] or [(args.kind, f"{args.kind}:manual:{stamp(now)}", _manual_args(args.kind, fpl))]
+    from agency_strategy import prioritize
+    flexible = cfg.get("schedule", {}).get("gameweek", {})
+    indices = [i for i,item in enumerate(items) if item[0] in flexible]
+    choices = [items[i] for i in indices]
+    for i,item in zip(indices,prioritize(choices,[x[0] for x in choices],str(now.date()))):
+        items[i] = item
     builder = Builder(cfg, state, fpl, now)
     changed = False
     for kind, key, kw in items:
@@ -125,6 +131,9 @@ def cmd_build(args) -> int:
         manifest = {"kind": kind, "key": key, "theme": f"{result.reel.get('look', '')} reel".strip() if video else builder.theme, "caption": result.caption, "summary": result.summary,
                     "images": [p.relative_to(SITE).as_posix() for p in paths], "video": video.relative_to(SITE).as_posix() if video else "",
                     "story": story.relative_to(SITE).as_posix() if story else "", "state_update": result.state_update}
+        if kind in set(flexible) | set(cfg.get("schedule",{}).get("before_deadline",{})) | {"captain","deadline","press","fixtures"}:
+            manifest["expires_at"] = (fpl.next_event or {}).get("deadline_time")
+            if not manifest["expires_at"]: raise RuntimeError("Missing gameweek deadline")
         (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
         (SITE / "index.html").write_text("<!doctype html><title>Fantasy Guru</title>", encoding="utf-8")
         print(f"built {key} [{manifest['theme']}]: {result.summary} ({'a reel' if video else str(len(paths)) + ' image' + 's' * (len(paths) > 1)})")
@@ -151,6 +160,9 @@ def cmd_publish(args) -> int:
     from .instagram import Instagram
 
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    if manifest.get("expires_at"):
+        import agency_gate
+        agency_gate.set_deadline(manifest["expires_at"])
     base = args.base_url.rstrip("/")
     urls = [f"{base}/{rel}" for rel in manifest["images"]]
     ig = Instagram(os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"], os.environ.get("IG_API_VERSION", ""))

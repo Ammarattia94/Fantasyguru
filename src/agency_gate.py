@@ -106,6 +106,13 @@ def frames(source):
             yield base64.b64encode(data).decode()
 
 def approve(channel,caption,sources,title=""):
+    try:
+        return _review(channel,caption,sources,title)
+    except Hold: raise
+    except Exception as exc:
+        raise Hold("Editorial gate unavailable: "+type(exc).__name__) from None
+
+def _review(channel,caption,sources,title=""):
     clean=normalize(caption)
     if channel!="story" and not clean and not title: raise Hold("Missing publication text")
     if not sources: raise Hold("No media to review")
@@ -127,7 +134,7 @@ def approve(channel,caption,sources,title=""):
         for i in range(0,len(images),3):
             parts=[{"type":"text","text":json.dumps({"channel":channel,"publication":text},ensure_ascii=False)}]
             parts.extend({"type":"image_url","image_url":{"url":"data:image/jpeg;base64,"+img}} for img in images[i:i+3])
-            body=dict(model=model,temperature=0,max_tokens=96,messages=[dict(role="system",content=instructions),
+            body=dict(model=model,temperature=0,max_tokens=256,messages=[dict(role="system",content=instructions),
                 dict(role="user",content=parts)],response_format={"type":"json_schema","json_schema":{"name":"gate","strict":True,"schema":schema}})
             if not CLOUD: body.update(reasoning_effort="none",max_tokens=1600)
             for trial in range(2):
@@ -144,3 +151,16 @@ def approve(channel,caption,sources,title=""):
     print(f"Editorial gate approved {channel} · {len(images)} sample(s) · formatting repaired={clean!=caption}")
     return clean
 
+
+_deadline=None
+
+def set_deadline(value):
+    from datetime import datetime
+    global _deadline
+    _deadline=datetime.fromisoformat(value.replace("Z","+00:00"))
+    check_deadline()
+
+def check_deadline():
+    from datetime import datetime,timezone
+    if _deadline and datetime.now(timezone.utc)>=_deadline:
+        raise Hold("Gameweek deadline has passed")
