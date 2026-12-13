@@ -6,7 +6,7 @@
    "comments": 0,
    "kind": "due_a_haul",
    "likes": 5,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Due a haul",
    "theme": "guru"
   },
@@ -15,7 +15,7 @@
    "comments": 0,
    "kind": "fixtures",
    "likes": 6,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "GW15 fixtures",
    "theme": "comic"
   },
@@ -24,7 +24,7 @@
    "comments": 0,
    "kind": "press",
    "likes": 1,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Press room: 4 updates",
    "theme": "comic"
   },
@@ -33,7 +33,7 @@
    "comments": 0,
    "kind": "quiz",
    "likes": 4,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Quiz Reel: What did Rogers cost at the start of 2025/26?",
    "theme": "popart reel"
   },
@@ -42,7 +42,7 @@
    "comments": 0,
    "kind": "quiz",
    "likes": 3,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Quiz Reel: Who scored the most FPL points in 2023/24?",
    "theme": "manga reel"
   },
@@ -51,7 +51,7 @@
    "comments": 0,
    "kind": "set_pieces",
    "likes": 2,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Penalty takers: 6 players",
    "theme": "guru"
   },
@@ -60,7 +60,7 @@
    "comments": 0,
    "kind": "gk_picks",
    "likes": 3,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Best goalkeepers: Tzolakis",
    "theme": "guru"
   },
@@ -69,7 +69,7 @@
    "comments": 0,
    "kind": "suspension",
    "likes": 1,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Suspension watch: 14 players",
    "theme": "comic"
   },
@@ -78,7 +78,7 @@
    "comments": 0,
    "kind": "price_changes",
    "likes": 1,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Price changes: 3 up, 6 down",
    "theme": "comic"
   },
@@ -87,17 +87,35 @@
    "comments": 0,
    "kind": "price_watch",
    "likes": 2,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Price watch",
    "theme": "comic"
+  },
+  "18104149682431154": {
+   "at": "2026-12-13T16:04:06Z",
+   "comments": 0,
+   "kind": "roundup",
+   "likes": 1,
+   "read": "2026-12-13T21:29:12Z",
+   "summary": "Round-up Sun 16:00: 3 matches",
+   "theme": "stadium"
   },
   "18107809529382081": {
    "at": "2026-12-10T12:04:55Z",
    "comments": 0,
    "kind": "team_of_week",
    "likes": 5,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Team of GW14",
+   "theme": "comic"
+  },
+  "18111123872148246": {
+   "at": "2026-12-13T07:32:24Z",
+   "comments": 0,
+   "kind": "price_changes",
+   "likes": 0,
+   "read": "2026-12-13T21:29:12Z",
+   "summary": "Price changes: 6 up, 6 down",
    "theme": "comic"
   },
   "18115999061240840": {
@@ -105,25 +123,52 @@
    "comments": 0,
    "kind": "injuries",
    "likes": 2,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Injury news: 3 players",
    "theme": "comic"
+  },
+  "18121753417824833": {
+   "at": "2026-12-13T18:36:45Z",
+   "comments": 0,
+   "kind": "roundup",
+   "likes": 0,
+   "read": "2026-12-13T21:29:12Z",
+   "summary": "Round-up Sun 18:30: 1 matches",
+   "theme": "stadium"
+  },
+  "18121772129107241": {
+   "at": "2026-12-13T21:03:53Z",
+   "comments": 0,
+   "kind": "roundup",
+   "likes": 0,
+   "read": "2026-12-13T21:29:12Z",
+   "summary": "Round-up Sun 21:00: 1 matches",
+   "theme": "stadium"
   },
   "18124021084997103": {
    "at": "2026-12-11T16:03:16Z",
    "comments": 0,
    "kind": "buy_sell",
    "likes": 3,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Buy / sell",
    "theme": "guru"
+  },
+  "18129734083697457": {
+   "at": "2026-12-13T11:03:41Z",
+   "comments": 0,
+   "kind": "injuries",
+   "likes": 2,
+   "read": "2026-12-13T21:29:12Z",
+   "summary": "Injury news: 5 players",
+   "theme": "comic"
   },
   "18133652740844233": {
    "at": "2026-12-11T07:03:29Z",
    "comments": 0,
    "kind": "clean_sheets",
    "likes": 3,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Clean sheet watch: Spurs",
    "theme": "stadium"
   },
@@ -131,17 +176,26 @@
    "at": "2026-12-10T20:03:37Z",
    "comments": 0,
    "kind": "quiz",
-   "likes": 8,
-   "read": "2026-12-13T04:23:10Z",
+   "likes": 9,
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Quiz Reel: Who scored the most goals in 2025/26?",
    "theme": "popart reel"
+  },
+  "18138806122708313": {
+   "at": "2026-12-13T12:05:36Z",
+   "comments": 0,
+   "kind": "quiz",
+   "likes": 2,
+   "read": "2026-12-13T21:29:12Z",
+   "summary": "Quiz Reel: How many FPL points did Raya score in 2021/22?",
+   "theme": "manga reel"
   },
   "18139739161657762": {
    "at": "2026-12-10T20:57:46Z",
    "comments": 0,
    "kind": "versus",
    "likes": 2,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Rogers v Tavernier",
    "theme": "tactics"
   },
@@ -150,7 +204,7 @@
    "comments": 0,
    "kind": "buy_sell",
    "likes": 5,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Buy / sell",
    "theme": "comic"
   },
@@ -159,7 +213,7 @@
    "comments": 0,
    "kind": "injuries",
    "likes": 1,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Injury news: 5 players",
    "theme": "comic"
   },
@@ -168,7 +222,7 @@
    "comments": 0,
    "kind": "versus",
    "likes": 1,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Cherki v Szoboszlai",
    "theme": "tactics"
   },
@@ -177,7 +231,7 @@
    "comments": 0,
    "kind": "press",
    "likes": 0,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Press room: 4 updates",
    "theme": "comic"
   },
@@ -186,7 +240,7 @@
    "comments": 0,
    "kind": "deadline",
    "likes": 0,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "GW15 deadline reminder",
    "theme": "fireball"
   },
@@ -195,7 +249,7 @@
    "comments": 0,
    "kind": "roundup",
    "likes": 3,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Round-up Sat 19:30: 1 matches",
    "theme": "stadium"
   },
@@ -204,7 +258,7 @@
    "comments": 0,
    "kind": "injuries",
    "likes": 5,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Injury news: 1 players",
    "theme": "comic"
   },
@@ -213,7 +267,7 @@
    "comments": 0,
    "kind": "price_changes",
    "likes": 2,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Price changes: 0 up, 2 down",
    "theme": "comic"
   },
@@ -222,7 +276,7 @@
    "comments": 0,
    "kind": "history",
    "likes": 7,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Old enemies: Calvert-Lewin v LIV",
    "theme": "fireball"
   },
@@ -231,7 +285,7 @@
    "comments": 0,
    "kind": "captain",
    "likes": 5,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Captain: Wirtz",
    "theme": "guru"
   },
@@ -240,10 +294,60 @@
    "comments": 0,
    "kind": "roundup",
    "likes": 1,
-   "read": "2026-12-13T04:23:10Z",
+   "read": "2026-12-13T21:29:12Z",
    "summary": "Round-up Sat 17:00: 3 matches",
    "theme": "stadium"
   }
  },
- "updated": "2026-12-13T04:23:10Z"
+ "strategy24": {
+  "17938998123144956": {
+   "at": "2026-12-12T12:20:01Z",
+   "comments": 0,
+   "kind": "quiz",
+   "likes": 4
+  },
+  "18084801218740324": {
+   "at": "2026-12-12T11:25:04Z",
+   "comments": 0,
+   "kind": "price_changes",
+   "likes": 1
+  },
+  "18155630554476925": {
+   "at": "2026-12-12T11:22:51Z",
+   "comments": 0,
+   "kind": "injuries",
+   "likes": 1
+  },
+  "18173847550474927": {
+   "at": "2026-12-12T14:32:03Z",
+   "comments": 0,
+   "kind": "press",
+   "likes": 0
+  },
+  "18219402967364495": {
+   "at": "2026-12-12T11:17:32Z",
+   "comments": 0,
+   "kind": "deadline",
+   "likes": 0
+  },
+  "18222361744357632": {
+   "at": "2026-12-12T19:41:54Z",
+   "comments": 0,
+   "kind": "roundup",
+   "likes": 3
+  },
+  "18656363350011166": {
+   "at": "2026-12-12T11:20:07Z",
+   "comments": 0,
+   "kind": "captain",
+   "likes": 5
+  },
+  "18670054360057445": {
+   "at": "2026-12-12T17:05:38Z",
+   "comments": 0,
+   "kind": "roundup",
+   "likes": 1
+  }
+ },
+ "updated": "2026-12-13T21:29:12Z"
 }
