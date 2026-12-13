@@ -29,6 +29,7 @@
   "quiz:2026-12-10": "2026-12-10T20:03:37Z",
   "quiz:2026-12-11": "2026-12-11T12:04:21Z",
   "quiz:2026-12-12": "2026-12-12T12:20:01Z",
+  "quiz:2026-12-13": "2026-12-13T12:05:36Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
   "roundup:2026-12-12T15:00:00Z": "2026-12-12T17:05:38Z",
@@ -296,6 +297,14 @@
    "permalink": "https://www.instagram.com/p/Dg4ug6lDNhb/",
    "summary": "Injury news: 5 players",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-13T12:05:36Z",
+   "kind": "quiz",
+   "media_id": "18138806122708313",
+   "permalink": "https://www.instagram.com/reel/Dg41lG9CDy_/",
+   "summary": "Quiz Reel: How many FPL points did Raya score in 2021/22?",
+   "theme": "manga reel"
   }
  ],
  "prices": {
@@ -985,7 +994,8 @@
  "quiz_seen": [
   "most_goals:2025/26:79-154-249",
   "most_points:2023/24:15-427-480",
-  "price:2025/26:40"
+  "price:2025/26:40",
+  "points:2021/22:1"
  ],
  "recent_calls": [
   453,
