@@ -79,8 +79,8 @@ jobs:
       - name: A retry that found nothing left to post says so
         if: inputs.attempt > 1 && steps.gate.outputs.hold != 'true' && steps.check.outputs.run != 'true'
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ""  # Telegram muted; keep production and retries running
+          TELEGRAM_CHAT_ID: ""  # Telegram muted; keep production and retries running
           IN_ATTEMPT: ${{ inputs.attempt }}
         run: python scripts/failure_alert.py nothing-left || true
 
@@ -120,8 +120,8 @@ jobs:
         id: build
         env:
           PYTHONPATH: src
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ""  # Telegram muted; keep production and retries running
+          TELEGRAM_CHAT_ID: ""  # Telegram muted; keep production and retries running
           KIND: ${{ inputs.kind }}
         run: |
           if [ "$KIND" = "auto" ]; then KIND=""; fi
@@ -138,8 +138,8 @@ jobs:
       - name: A retry that found nothing left to post says so
         if: inputs.attempt > 1 && steps.build.outputs.skip == 'true'
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ""  # Telegram muted; keep production and retries running
+          TELEGRAM_CHAT_ID: ""  # Telegram muted; keep production and retries running
           IN_ATTEMPT: ${{ inputs.attempt }}
         run: python scripts/failure_alert.py nothing-left || true
 
@@ -232,15 +232,15 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_API_VERSION: ${{ vars.IG_API_VERSION }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ""  # Telegram muted; keep production and retries running
+          TELEGRAM_CHAT_ID: ""  # Telegram muted; keep production and retries running
         run: python scripts/publish_guard.py --manifest out/manifest.json --base-url "${{ needs.deploy.outputs.page_url }}"
 
       - name: Posted after earlier failures? Say so and forget them
         env:
           NEEDS: ${{ toJSON(needs) }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ""  # Telegram muted; keep production and retries running
+          TELEGRAM_CHAT_ID: ""  # Telegram muted; keep production and retries running
         run: python scripts/failure_alert.py posted || true
 
       - name: Save posted memory
@@ -281,8 +281,8 @@ jobs:
       - name: Explain the failure on Telegram, then retry or hold
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ""  # Telegram muted; keep production and retries running
+          TELEGRAM_CHAT_ID: ""  # Telegram muted; keep production and retries running
           NEEDS: ${{ toJSON(needs) }}
           IN_KIND: ${{ inputs.kind }}
           IN_DRY_RUN: ${{ inputs.dry_run }}
@@ -292,8 +292,8 @@ jobs:
       - name: If that script itself broke, still send a plain message
         if: failure()
         env:
-          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TOKEN: ""  # Telegram muted; keep production and retries running
+          CHAT: ""  # Telegram muted; keep production and retries running
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then exit 0; fi
