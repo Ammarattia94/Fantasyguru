@@ -1,0 +1,9 @@
+{
+ "post": "price_changes",
+ "label": "Price changes: Price changes: 2 up, 6 down",
+ "attempts": 1,
+ "last_failure": "2026-12-14T07:34:36Z",
+ "why": "The step “Publish to Instagram” stopped with an error the bot has no plain explanation for (the error line is below).",
+ "run": "https://github.com/Ammarattia94/Fantasyguru/actions/runs/49235969072",
+ "hold_until": ""
+}
