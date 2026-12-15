@@ -50,6 +50,7 @@
   "set_pieces:2026-12-10": "2026-12-10T21:52:20Z",
   "suspension:15": "2026-12-11T13:04:16Z",
   "team_of_week:14": "2026-12-10T12:04:55Z",
+  "team_of_week:15": "2026-12-15T13:54:28Z",
   "versus:2026-12-10": "2026-12-10T20:57:46Z",
   "versus:2026-12-11": "2026-12-11T18:02:22Z"
  },
@@ -414,6 +415,14 @@
    "permalink": "https://www.instagram.com/p/Dg-FUx9DWXH/",
    "summary": "GW15 review",
    "theme": "tactics"
+  },
+  {
+   "at": "2026-12-15T13:54:28Z",
+   "kind": "team_of_week",
+   "media_id": "18075280226516092",
+   "permalink": "https://www.instagram.com/p/Dg-LqA7l5HM/",
+   "summary": "Team of GW15",
+   "theme": "stadium"
   }
  ],
  "prices": {
