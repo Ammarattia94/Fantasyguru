@@ -24,6 +24,7 @@
   "press:2026-12-10": "2026-12-10T19:01:47Z",
   "press:2026-12-11": "2026-12-11T14:34:24Z",
   "press:2026-12-12": "2026-12-12T14:32:03Z",
+  "press:2026-12-15": "2026-12-15T14:49:32Z",
   "price_changes:2026-12-10": "2026-12-10T11:39:11Z",
   "price_changes:2026-12-11": "2026-12-11T07:57:35Z",
   "price_changes:2026-12-12": "2026-12-12T11:25:04Z",
@@ -423,6 +424,14 @@
    "permalink": "https://www.instagram.com/p/Dg-LqA7l5HM/",
    "summary": "Team of GW15",
    "theme": "stadium"
+  },
+  {
+   "at": "2026-12-15T14:49:32Z",
+   "kind": "press",
+   "media_id": "18004512483029302",
+   "permalink": "https://www.instagram.com/p/Dg-R90KDm4b/",
+   "summary": "Press room: 3 updates",
+   "theme": "comic"
   }
  ],
  "prices": {
