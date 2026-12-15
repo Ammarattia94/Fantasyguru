@@ -37,6 +37,7 @@
   "quiz:2026-12-12": "2026-12-12T12:20:01Z",
   "quiz:2026-12-13": "2026-12-13T12:05:36Z",
   "quiz:2026-12-14": "2026-12-14T12:05:53Z",
+  "quiz:2026-12-15": "2026-12-15T12:05:13Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
   "roundup:2026-12-12T15:00:00Z": "2026-12-12T17:05:38Z",
@@ -396,6 +397,14 @@
    "permalink": "https://www.instagram.com/p/Dg94J7cI1Uc/",
    "summary": "Injury news: 4 players",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-15T12:05:13Z",
+   "kind": "quiz",
+   "media_id": "17966849597995957",
+   "permalink": "https://www.instagram.com/reel/Dg9_Iw_B0Uh/",
+   "summary": "Quiz Reel: Who scored the most FPL points in 2024/25?",
+   "theme": "manga reel"
   }
  ],
  "prices": {
@@ -1088,7 +1097,8 @@
   "most_points:2023/24:15-427-480",
   "price:2025/26:40",
   "points:2021/22:1",
-  "most_points:2024/25:15-40-368"
+  "most_points:2024/25:15-40-368",
+  "most_points:2024/25:40-109-166"
  ],
  "recent_calls": [
   453,
