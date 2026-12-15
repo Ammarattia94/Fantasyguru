@@ -40,6 +40,7 @@
   "quiz:2026-12-15": "2026-12-15T12:05:13Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
+  "review:15": "2026-12-15T12:59:05Z",
   "roundup:2026-12-12T15:00:00Z": "2026-12-12T17:05:38Z",
   "roundup:2026-12-12T17:30:00Z": "2026-12-12T19:41:54Z",
   "roundup:2026-12-13T14:00:00Z": "2026-12-13T16:04:06Z",
@@ -405,6 +406,14 @@
    "permalink": "https://www.instagram.com/reel/Dg9_Iw_B0Uh/",
    "summary": "Quiz Reel: Who scored the most FPL points in 2024/25?",
    "theme": "manga reel"
+  },
+  {
+   "at": "2026-12-15T12:59:05Z",
+   "kind": "review",
+   "media_id": "18127620316939969",
+   "permalink": "https://www.instagram.com/p/Dg-FUx9DWXH/",
+   "summary": "GW15 review",
+   "theme": "tactics"
   }
  ],
  "prices": {
