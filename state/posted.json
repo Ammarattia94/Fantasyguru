@@ -32,6 +32,7 @@
   "price_changes:2026-12-13": "2026-12-13T07:32:24Z",
   "price_changes:2026-12-14": "2026-12-14T08:01:39Z",
   "price_changes:2026-12-15": "2026-12-15T07:59:22Z",
+  "price_changes:2026-12-16": "2026-12-16T08:00:08Z",
   "price_changes:manual:2026-12-12T11:24:02Z": "2026-12-12T11:25:04Z",
   "price_watch:2026-12-11": "2026-12-11T19:05:21Z",
   "quiz:2026-12-10": "2026-12-10T20:03:37Z",
@@ -441,6 +442,14 @@
    "permalink": "https://www.instagram.com/p/DhABowqjUyo/",
    "summary": "Budget heroes: Tzolakis",
    "theme": "guru"
+  },
+  {
+   "at": "2026-12-16T08:00:08Z",
+   "kind": "price_changes",
+   "media_id": "18257323885310264",
+   "permalink": "https://www.instagram.com/p/DhAH6hdDv8i/",
+   "summary": "Price changes: 0 up, 2 down",
+   "theme": "comic"
   }
  ],
  "prices": {
@@ -728,7 +737,7 @@
   "352": 39,
   "353": 40,
   "354": 40,
-  "355": 40,
+  "355": 39,
   "356": 65,
   "357": 51,
   "358": 52,
@@ -1028,7 +1037,7 @@
   "622": 39,
   "623": 39,
   "624": 50,
-  "625": 40,
+  "625": 39,
   "626": 44,
   "627": 80,
   "628": 60,
