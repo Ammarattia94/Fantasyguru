@@ -1,5 +1,6 @@
 {
  "done": {
+  "budget:16": "2026-12-16T07:05:27Z",
   "buy_sell:2026-12-10": "2026-12-10T16:04:31Z",
   "buy_sell:2026-12-11": "2026-12-11T16:03:16Z",
   "captain:15": "2026-12-12T11:20:07Z",
@@ -432,6 +433,14 @@
    "permalink": "https://www.instagram.com/p/Dg-R90KDm4b/",
    "summary": "Press room: 3 updates",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-16T07:05:27Z",
+   "kind": "budget",
+   "media_id": "18123025159996787",
+   "permalink": "https://www.instagram.com/p/DhABowqjUyo/",
+   "summary": "Budget heroes: Tzolakis",
+   "theme": "guru"
   }
  ],
  "prices": {
