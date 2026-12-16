@@ -40,6 +40,7 @@
   "price_changes:2026-12-16": "2026-12-16T08:00:08Z",
   "price_changes:manual:2026-12-12T11:24:02Z": "2026-12-12T11:25:04Z",
   "price_watch:2026-12-11": "2026-12-11T19:05:21Z",
+  "price_watch:2026-12-16": "2026-12-16T19:04:58Z",
   "quiz:2026-12-10": "2026-12-10T20:03:37Z",
   "quiz:2026-12-11": "2026-12-11T12:04:21Z",
   "quiz:2026-12-12": "2026-12-12T12:20:01Z",
@@ -496,6 +497,14 @@
    "permalink": "https://www.instagram.com/p/DhBMWl6HW48/",
    "summary": "Differentials: O.Dango",
    "theme": "guru"
+  },
+  {
+   "at": "2026-12-16T19:04:58Z",
+   "kind": "price_watch",
+   "media_id": "18149703760515005",
+   "permalink": "https://www.instagram.com/p/DhBT-zmoIdj/",
+   "summary": "Price watch",
+   "theme": "comic"
   }
  ],
  "prices": {
