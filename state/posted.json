@@ -9,6 +9,7 @@
   "dgw_alert:15": "2026-12-10T19:01:47Z",
   "dgw_alert:16": "2026-12-15T11:57:10Z",
   "due_a_haul:14": "2026-12-10T17:17:24Z",
+  "due_a_haul:15": "2026-12-16T17:03:45Z",
   "fixture_runs:16": "2026-12-15T07:04:26Z",
   "fixtures:15": "2026-12-10T11:39:54Z",
   "fixtures:16": "2026-12-16T12:00:00Z",
@@ -478,6 +479,14 @@
    "permalink": "https://www.instagram.com/reel/DhApoOvPLFN/",
    "summary": "Quiz Reel: Which of these was Ødegaard's best FPL season?",
    "theme": "popart reel"
+  },
+  {
+   "at": "2026-12-16T17:03:45Z",
+   "kind": "due_a_haul",
+   "media_id": "18114944696188256",
+   "permalink": "https://www.instagram.com/p/DhBGH-vjKn9/",
+   "summary": "Due a haul",
+   "theme": "guru"
   }
  ],
  "prices": {
