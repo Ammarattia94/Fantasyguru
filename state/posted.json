@@ -11,6 +11,7 @@
   "due_a_haul:14": "2026-12-10T17:17:24Z",
   "fixture_runs:16": "2026-12-15T07:04:26Z",
   "fixtures:15": "2026-12-10T11:39:54Z",
+  "fixtures:16": "2026-12-16T12:00:00Z",
   "fixtures:manual:2026-12-10T11:56:16Z": "2026-12-10T11:57:28Z",
   "gk_picks:15": "2026-12-10T19:58:05Z",
   "history:15": "2026-12-10T19:03:25Z",
@@ -459,6 +460,14 @@
    "permalink": "https://www.instagram.com/p/DhAdCNRGgcT/",
    "summary": "Injury news: 2 players",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-16T12:00:00Z",
+   "kind": "fixtures",
+   "media_id": "18647349811059551",
+   "permalink": "https://www.instagram.com/p/DhAjVhCF2jl/",
+   "summary": "GW16 fixtures",
+   "theme": "stadium"
   }
  ],
  "prices": {
