@@ -43,6 +43,7 @@
   "quiz:2026-12-13": "2026-12-13T12:05:36Z",
   "quiz:2026-12-14": "2026-12-14T12:05:53Z",
   "quiz:2026-12-15": "2026-12-15T12:05:13Z",
+  "quiz:2026-12-16": "2026-12-16T12:55:13Z",
   "quiz:manual:2026-12-10T20:01:26Z": "2026-12-10T20:03:37Z",
   "review:14": "2026-12-10T11:41:58Z",
   "review:15": "2026-12-15T12:59:05Z",
@@ -468,6 +469,14 @@
    "permalink": "https://www.instagram.com/p/DhAjVhCF2jl/",
    "summary": "GW16 fixtures",
    "theme": "stadium"
+  },
+  {
+   "at": "2026-12-16T12:55:13Z",
+   "kind": "quiz",
+   "media_id": "18389218291242052",
+   "permalink": "https://www.instagram.com/reel/DhApoOvPLFN/",
+   "summary": "Quiz Reel: Which of these was Ødegaard's best FPL season?",
+   "theme": "popart reel"
   }
  ],
  "prices": {
@@ -1161,7 +1170,8 @@
   "price:2025/26:40",
   "points:2021/22:1",
   "most_points:2024/25:15-40-368",
-  "most_points:2024/25:40-109-166"
+  "most_points:2024/25:40-109-166",
+  "best_season:15:2021/22-2022/23-2023/24"
  ],
  "recent_calls": [
   453,
