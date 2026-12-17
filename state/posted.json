@@ -25,6 +25,7 @@
   "injuries:2026-12-14": "2026-12-14T11:03:10Z",
   "injuries:2026-12-15": "2026-12-15T11:03:59Z",
   "injuries:2026-12-16": "2026-12-16T11:04:39Z",
+  "injuries:2026-12-17": "2026-12-17T11:04:29Z",
   "injuries:manual:2026-12-10T11:54:12Z": "2026-12-10T11:55:14Z",
   "injuries:manual:2026-12-12T11:21:42Z": "2026-12-12T11:22:50Z",
   "press:2026-12-10": "2026-12-10T19:01:47Z",
@@ -66,7 +67,7 @@
   "versus:2026-12-10": "2026-12-10T20:57:46Z",
   "versus:2026-12-11": "2026-12-11T18:02:22Z"
  },
- "injuries_seen": "2026-12-15T19:00:06.448648Z",
+ "injuries_seen": "2026-12-17T06:00:06.941588Z",
  "posts": [
   {
    "at": "2026-12-10T11:37:50Z",
@@ -522,6 +523,14 @@
    "media_id": "18139180798741348",
    "permalink": "https://www.instagram.com/p/DhCsoI6ne24/",
    "summary": "Price changes: 1 up, 3 down",
+   "theme": "comic"
+  },
+  {
+   "at": "2026-12-17T11:04:29Z",
+   "kind": "injuries",
+   "media_id": "18420478210090378",
+   "permalink": "https://www.instagram.com/p/DhDByvkjlxr/",
+   "summary": "Injury news: 1 players",
    "theme": "comic"
   }
  ],
