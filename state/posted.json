@@ -17,6 +17,7 @@
   "fixtures:manual:2026-12-10T11:56:16Z": "2026-12-10T11:57:28Z",
   "gk_picks:15": "2026-12-10T19:58:05Z",
   "history:15": "2026-12-10T19:03:25Z",
+  "history:16": "2026-12-17T07:04:12Z",
   "injuries:2026-12-10": "2026-12-10T11:37:50Z",
   "injuries:2026-12-11": "2026-12-11T11:02:59Z",
   "injuries:2026-12-12": "2026-12-12T11:22:50Z",
@@ -505,6 +506,14 @@
    "permalink": "https://www.instagram.com/p/DhBT-zmoIdj/",
    "summary": "Price watch",
    "theme": "comic"
+  },
+  {
+   "at": "2026-12-17T07:04:12Z",
+   "kind": "history",
+   "media_id": "17906807715420996",
+   "permalink": "https://www.instagram.com/p/DhCmSs_mlJI/",
+   "summary": "Old enemies: O.Dango v NEW",
+   "theme": "fireball"
   }
  ],
  "prices": {
